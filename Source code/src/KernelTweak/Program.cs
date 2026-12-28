@@ -46,7 +46,7 @@ internal static class Program
                 var elevated = Elevated();
                 temp = Path.Combine(elevated ? Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) : Path.GetTempPath(), $"KernelTweak simulation {Guid.NewGuid():N}");
                 if (elevated) SecureFolder.Ensure(temp);
-                services = Composition.ForSimulation(new SimulatedPc { Delay = 120 }, AppPaths.ForFolder(Path.Combine(temp, "Data")), SimulatedPc.CreateFiles(Path.Combine(temp, "PC")), new SimulatedShell(dialogs));
+                services = Composition.ForSimulation(new SimulatedPc { Delay = 120 }, AppPaths.ForFolder(Path.Combine(temp, "Data"), elevated ? AppPaths.BrowserProfile(new UserContext().LocalAppData, "WebView simulation") : null), SimulatedPc.CreateFiles(Path.Combine(temp, "PC")), new SimulatedShell(dialogs));
             }
             else services = Composition.ForWindows(new UserContext(), () => window);
 

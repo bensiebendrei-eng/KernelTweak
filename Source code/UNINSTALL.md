@@ -34,6 +34,8 @@ Remove-Item "$env:ProgramData\KernelTweak" -Recurse -Force
 
 This deletes the backups, settings, logs and recovery script for good.
 
+The window also keeps a small browser cache for each person who used KernelTweak. Type `%LOCALAPPDATA%` into the address bar of Explorer and delete the `KernelTweak` folder there.
+
 Then delete the KernelTweak folder that you unpacked.
 
 ## What stays

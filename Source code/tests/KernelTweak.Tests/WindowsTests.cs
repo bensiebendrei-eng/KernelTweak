@@ -281,6 +281,17 @@ public class ReadOnlyTests
     }
 
     [Fact]
+    public void The_browser_profile_is_outside_the_folder_for_administrators()
+    {
+        // WebView2 runs without administrator rights, so it could not open anything in there.
+        var user = new UserContext();
+        var paths = AppPaths.ForMachine(user.LocalAppData);
+        Assert.StartsWith(user.LocalAppData + "\\", paths.WebView);
+        Assert.False(SafeDelete.IsInside(paths.WebView, paths.Root));
+        foreach (var protectedPath in new[] { paths.Backups, paths.Recovery, paths.Logs, paths.Bin, paths.Runtime, paths.SettingsFile, paths.LedgerFile }) Assert.True(SafeDelete.IsInside(protectedPath, paths.Root));
+    }
+
+    [Fact]
     public void Only_files_signed_by_Microsoft_are_trusted()
     {
         Assert.True(WebViewRuntime.SignedByMicrosoft(Path.Combine(AppContext.BaseDirectory, "Microsoft.Web.WebView2.Core.dll")));

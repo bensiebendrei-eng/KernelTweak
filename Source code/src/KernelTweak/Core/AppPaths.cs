@@ -1,6 +1,10 @@
 namespace KernelTweak.Core;
 
-/// <summary>Every folder the app writes to. Real runs use %ProgramData%\KernelTweak, simulation uses a temp folder.</summary>
+/// <summary>
+/// Every folder the app writes to. Real runs use %ProgramData%\KernelTweak, simulation uses a temp folder.
+/// The browser profile is the exception: Windows starts the browser part with the normal rights of the
+/// signed-in person, even when the app is elevated, so it cannot open a folder that is only for administrators.
+/// </summary>
 public sealed class AppPaths
 {
     public string Root { get; }
@@ -10,16 +14,19 @@ public sealed class AppPaths
     public string Logs => Path.Combine(Root, "Logs");
     public string Bin => Path.Combine(Root, "Bin");
     public string Runtime => Path.Combine(Root, "Runtime");
-    public string WebView => Path.Combine(Root, "WebView");
+    public string WebView { get; }
     public string SettingsFile => Path.Combine(Root, "settings.json");
     public string LedgerFile => Path.Combine(Root, "ledger.json");
 
-    private AppPaths(string root, bool secured) { Root = root; Secured = secured; }
+    private AppPaths(string root, bool secured, string webView) { Root = root; Secured = secured; WebView = webView; }
 
-    public static AppPaths ForMachine() =>
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "KernelTweak"), true);
+    /// <param name="localAppData">The signed-in person's folder, which can belong to someone else than the administrator who approved the start.</param>
+    public static AppPaths ForMachine(string localAppData) =>
+        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "KernelTweak"), true, BrowserProfile(localAppData, "WebView"));
 
-    public static AppPaths ForFolder(string root) => new(root, false);
+    public static AppPaths ForFolder(string root, string? webView = null) => new(root, false, webView ?? Path.Combine(root, "WebView"));
+
+    public static string BrowserProfile(string localAppData, string name) => Path.Combine(localAppData, "KernelTweak", name);
 
     public void Create()
     {

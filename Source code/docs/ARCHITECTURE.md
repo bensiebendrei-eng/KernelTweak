@@ -45,6 +45,7 @@ A setting is stored together with its type and with whether it existed. Undoing 
 - The API accepts known IDs and simple options. There is no way to send a command, path or registry key.
 - The page runs under a strict content policy without inline scripts. The browser part cannot reach any address except 127.0.0.1.
 - `%ProgramData%\KernelTweak` belongs to administrators only. If another account created it earlier, it is moved aside and not trusted.
+- WebView2 always runs with the normal rights of the signed-in person, so its profile is in their `%LOCALAPPDATA%\KernelTweak`. It holds no settings or backups. Other programs of the same person could interfere with the page, but all they would reach is the list of known tweaks.
 - Nothing is unpacked to the user's temp folder. Environment variables that could load other code are ignored where the program can control that.
 - The cleaner deletes through an open handle after checking where it really points, so a link cannot redirect it.
 - Per-user settings go to the person who is signed in, even when another administrator approved the prompt.

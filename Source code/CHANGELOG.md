@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed: KernelTweak did not start as administrator and showed "Microsoft Edge can't read and write to its data directory"
+
 ## 1.0.0
 
 First release.

@@ -6,7 +6,7 @@ namespace KernelTweak.Windows;
 
 /// <summary>
 /// A folder that only administrators and SYSTEM can open. Everything the elevated app trusts lives here:
-/// saved originals, recovery scripts, the scheduled copy of the program and the WebView2 profile.
+/// saved originals, recovery scripts, the scheduled copy of the program and the WebView2 loader.
 /// </summary>
 public static class SecureFolder
 {

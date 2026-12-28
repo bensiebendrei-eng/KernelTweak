@@ -47,7 +47,7 @@ public sealed partial class MainWindow : Form
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _services.Log.Error("The window could not load", ex);
-            MessageBox.Show(this, $"KernelTweak could not show its window.\n\n{ex.Message}", "KernelTweak", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, $"KernelTweak could not show its window, because Microsoft's WebView2 did not start. Nothing on this PC was changed.\n\nRestart the PC and try again. If that does not help, delete this folder:\n{_services.Paths.WebView}\n\n{ex.Message}", "KernelTweak", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
     }

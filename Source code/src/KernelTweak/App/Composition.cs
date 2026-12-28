@@ -14,7 +14,7 @@ public static class Composition
 
     public static AppServices ForWindows(UserContext user, Func<Form?> window)
     {
-        var paths = AppPaths.ForMachine();
+        var paths = AppPaths.ForMachine(user.LocalAppData);
         paths.Create();
         var log = OpenLog(paths, user);
         var power = new PowerStore();
@@ -42,7 +42,7 @@ public static class Composition
     /// <summary>Only what the scheduled run needs.</summary>
     public static (CleanerEngine Engine, JsonState<AppSettings> Settings, AppLog Log) ForScheduledCleaner(UserContext user)
     {
-        var paths = AppPaths.ForMachine();
+        var paths = AppPaths.ForMachine(user.LocalAppData);
         paths.Create();
         var log = OpenLog(paths, user);
         var folders = new CleanerFolders(user.LocalAppData, Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.Windows));
