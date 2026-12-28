@@ -1,0 +1,19 @@
+{
+  "categories": [
+    { "id": "desktop", "page": "tweaks", "name": "Desktop", "summary": "Small changes to how Windows looks and reacts" },
+    { "id": "games", "page": "tweaks", "name": "Graphics and games", "summary": "Game capture, display and input" },
+    { "id": "scheduler", "page": "tweaks", "name": "Scheduler and timers", "summary": "How the kernel shares processor time" },
+    { "id": "power", "page": "tweaks", "name": "Processor and power", "summary": "Core parking, boost and power saving" },
+    { "id": "memory", "page": "tweaks", "name": "Memory and services", "summary": "Background services and memory use" },
+    { "id": "devices", "page": "tweaks", "name": "Device interrupts", "summary": "How graphics and network cards signal the processor" },
+    { "id": "security", "page": "tweaks", "name": "Security trade-offs", "summary": "Trades protection or stability for speed" },
+    { "id": "ads", "page": "debloat", "name": "Ads and suggestions", "summary": "Promotions in Start, Settings and Explorer" },
+    { "id": "privacy", "page": "debloat", "name": "Privacy and telemetry", "summary": "Diagnostic data and activity tracking" },
+    { "id": "extras", "page": "debloat", "name": "Built-in extras", "summary": "Web search, Widgets, Recall and Edge background activity" }
+  ],
+  "presets": [
+    { "id": "safe", "name": "Safe", "description": "Fewer ads and small comforts. Nothing stops working." },
+    { "id": "gaming", "name": "Gaming", "description": "Safe, plus documented settings for games. Turns off a few Windows features." },
+    { "id": "extreme", "name": "Extreme", "description": "Gaming, plus changes that lower security or stability. For test PCs and experts." }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "tweaks": [
+    {
+      "id": "desktop.file-extensions", "category": "desktop", "name": "Show file extensions", "risk": "Safe", "evidence": "documented",
+      "description": "Shows the ending of every file name, such as .pdf or .exe.",
+      "benefit": "Makes it easier to spot a program that pretends to be a document.",
+      "breaks": "Nothing. Take care not to change the ending when you rename a file.",
+      "restart": "signout", "presets": ["safe", "gaming", "extreme"],
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "kind": "dword", "value": "0", "default": "1" }]
+    },
+    {
+      "id": "desktop.menu-delay", "category": "desktop", "name": "Open menus faster", "risk": "Safe", "evidence": "established",
+      "description": "Shortens the wait before a submenu opens from 0.4 to 0.1 seconds.",
+      "benefit": "Classic menus feel quicker. Programs do not run faster.",
+      "breaks": "Nothing. Submenus open sooner when the mouse passes over them.",
+      "restart": "signout", "presets": ["safe", "gaming", "extreme"],
+      "actions": [{ "type": "registry", "key": "HKCU\\Control Panel\\Desktop", "name": "MenuShowDelay", "kind": "string", "value": "100", "default": "400" }]
+    },
+    {
+      "id": "desktop.end-task", "category": "desktop", "name": "End task from the taskbar", "risk": "Safe", "evidence": "documented",
+      "description": "Adds \"End task\" to the right-click menu of apps on the taskbar.",
+      "benefit": "Closes a frozen app without opening Task Manager.",
+      "breaks": "Nothing. Ending an app that way loses unsaved work.",
+      "restart": "none", "presets": ["safe", "gaming", "extreme"], "requires": { "minBuild": 22631 },
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "kind": "dword", "value": "1", "default": "absent" }]
+    },
+    {
+      "id": "desktop.classic-menu", "category": "desktop", "name": "Full right-click menu", "risk": "Safe", "evidence": "established",
+      "description": "Opens the complete right-click menu in Windows 11 at once, without \"Show more options\".",
+      "benefit": "Saves a click when you use entries from other programs.",
+      "breaks": "The newer short menu is no longer shown. A large Windows update can reset this.",
+      "restart": "signout", "requires": { "minBuild": 22000 },
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "name": "", "kind": "string", "value": "", "default": "absent" }]
+    },
+    {
+      "id": "desktop.transparency", "category": "desktop", "name": "Turn off transparency", "risk": "Safe", "evidence": "documented",
+      "description": "Uses solid colors for the taskbar, Start and window frames.",
+      "benefit": "A little less work for slow graphics chips, and easier to read.",
+      "breaks": "Nothing. It only looks different.",
+      "restart": "none",
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "kind": "dword", "value": "0", "default": "1" }]
+    },
+    {
+      "id": "desktop.long-paths", "category": "desktop", "name": "Allow long file paths", "risk": "Safe", "evidence": "documented",
+      "description": "Lifts the old limit of 260 characters for programs that support it.",
+      "benefit": "Avoids \"path too long\" errors with deep folders, for example in software projects.",
+      "breaks": "Nothing known. Older programs keep the old limit.",
+      "restart": "restart",
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "kind": "dword", "value": "1", "default": "0" }]
+    },
+    {
+      "id": "desktop.delivery-optimization", "category": "desktop", "name": "Do not share updates with other PCs", "risk": "Safe", "evidence": "documented",
+      "description": "Windows downloads updates only from Microsoft and does not upload them to other PCs.",
+      "benefit": "Saves upload bandwidth. Windows Update keeps working.",
+      "breaks": "With several PCs at home, each one downloads updates itself. Settings shows that the option is managed.",
+      "restart": "none", "presets": ["safe", "gaming", "extreme"],
+      "actions": [{ "type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "name": "DODownloadMode", "kind": "dword", "value": "0", "default": "absent" }]
+    },
+    {
+      "id": "desktop.background-apps", "category": "desktop", "name": "Stop Store apps in the background", "risk": "Advanced", "evidence": "documented",
+      "description": "Store apps only run while you use them.",
+      "benefit": "Less background activity and memory use.",
+      "breaks": "Mail, alarms, messengers and other Store apps no longer notify you while they are closed.",
+      "restart": "signout",
+      "actions": [{ "type": "registry", "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "name": "LetAppsRunInBackground", "kind": "dword", "value": "2", "default": "absent" }]
+    },
+    {
+      "id": "desktop.fast-startup", "category": "desktop", "name": "Turn off Fast Startup", "risk": "Advanced", "evidence": "documented",
+      "description": "Shutting down really shuts down, instead of saving the kernel to disk.",
+      "benefit": "Fixes drivers and dual-boot systems that misbehave after a shutdown.",
+      "breaks": "Starting the PC takes longer, mostly on hard disks.",
+      "restart": "none",
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "kind": "dword", "value": "0", "default": "1" }]
+    },
+
+    {
+      "id": "games.game-mode", "category": "games", "name": "Game Mode on", "risk": "Safe", "evidence": "documented",
+      "description": "Lets Windows hold back updates and background work while a game runs. This is the Windows default.",
+      "benefit": "Steadier frame rates on PCs that are busy in the background.",
+      "breaks": "Nothing. Streaming software can get less processor time during a game.",
+      "restart": "none", "presets": ["safe", "gaming", "extreme"],
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "kind": "dword", "value": "1", "default": "absent" }]
+    },
+    {
+      "id": "games.background-recording", "category": "games", "name": "No recording in the background", "risk": "Safe", "evidence": "documented",
+      "description": "Stops Game Bar from constantly recording the last moments of a game. This is the Windows default.",
+      "benefit": "Frees the video encoder and some disk activity while you play.",
+      "breaks": "\"Record what happened\" is off. You can still start a recording yourself.",
+      "restart": "none", "presets": ["safe", "gaming", "extreme"],
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "HistoricalCaptureEnabled", "kind": "dword", "value": "0", "default": "absent" }]
+    },
+    {
+      "id": "games.windowed", "category": "games", "name": "Faster display of windowed games", "risk": "Safe", "evidence": "documented",
+      "description": "Turns on \"Optimizations for windowed games\", which shows older DirectX games through the newer display path.",
+      "benefit": "Lower display delay for DirectX 10 and 11 games in a window or borderless.",
+      "breaks": "Rarely, an older game flickers. Turn this off again if that happens.",
+      "restart": "none", "presets": ["safe", "gaming", "extreme"], "requires": { "minBuild": 22000 },
+      "actions": [{ "type": "registry", "key": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences", "name": "DirectXUserGlobalSettings", "merge": "SwapEffectUpgradeEnable=1" }]
+    },
+    {
+      "id": "games.mouse-acceleration", "category": "games", "name": "No mouse acceleration", "risk": "Safe", "evidence": "documented",
+      "description": "Turns off \"Enhance pointer precision\". The pointer moves the same distance however fast you move the mouse.",
+      "benefit": "More predictable aiming. This is a matter of taste, not of speed.",
+      "breaks": "The pointer feels different at first. Laptop touchpads can feel slower.",
+      "restart": "signout", "presets": ["gaming", "extreme"],
+      "actions": [
+        { "type": "registry", "key": "HKCU\\Control Panel\\Mouse", "name": "MouseSpeed", "kind": "string", "value": "0", "default": "1" },
+        { "type": "registry", "key": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "string", "value": "0", "default": "6" },
+        { "type": "registry", "key": "HKCU\\Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "string", "value": "0", "default": "10" }
+      ]
+    },
+    {
+      "id": "games.game-dvr", "category": "games", "name": "Turn off game capture", "risk": "Advanced", "evidence": "documented",
+      "description": "Turns off Game Bar's recording feature completely.",
+      "benefit": "Removes the capture hook from games. Mostly noticeable on slow PCs.",
+      "breaks": "Game Bar can no longer record or take game screenshots.",
+      "restart": "signout", "presets": ["gaming", "extreme"],
+      "actions": [
+        { "type": "registry", "key": "HKCU\\System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "dword", "value": "0", "default": "1" },
+        { "type": "registry", "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "kind": "dword", "value": "0", "default": "1" }
+      ]
+    },
+    {
+      "id": "games.hags", "category": "games", "name": "Hardware-accelerated GPU scheduling", "risk": "Advanced", "evidence": "documented",
+      "description": "Lets the graphics card manage its own memory queue. NVIDIA and AMD frame generation need it.",
+      "benefit": "Slightly less work for the processor. Results differ from game to game.",
+      "breaks": "Some capture and VR programs become less stable, and it uses a little more graphics memory.",
+      "restart": "restart", "presets": ["gaming", "extreme"], "requires": { "feature": "hags" },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "HwSchMode", "kind": "dword", "value": "2", "default": "absent" }]
+    }
+  ]
+}

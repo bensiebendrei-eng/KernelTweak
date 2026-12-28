@@ -1,0 +1,246 @@
+{
+  "tweaks": [
+    {
+      "id": "scheduler.responsiveness", "category": "scheduler", "name": "Reserve less time for background work", "risk": "Advanced", "evidence": "documented",
+      "description": "Windows keeps 20% of processor time free for background work while media threads run. This lowers it to 10%.",
+      "benefit": "More room for games and audio programs that use the Windows multimedia scheduler.",
+      "breaks": "Background tasks can slow down while a game or audio program is busy.",
+      "restart": "restart", "presets": ["gaming", "extreme"],
+      "actions": [{ "type": "registry", "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "kind": "dword", "value": "10", "default": "20" }]
+    },
+    {
+      "id": "scheduler.network-throttling", "category": "scheduler", "name": "No network limit during playback", "risk": "Advanced", "evidence": "documented",
+      "description": "Windows limits network packets while audio or video plays. This removes the limit.",
+      "benefit": "Full network speed during playback on very fast connections. On normal connections there is no difference.",
+      "breaks": "Audio can crackle on slow PCs during large downloads.",
+      "restart": "restart",
+      "actions": [{ "type": "registry", "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "dword", "value": "4294967295", "default": "10" }]
+    },
+    {
+      "id": "scheduler.games-task", "category": "scheduler", "name": "Higher class for the Games profile", "risk": "Advanced", "evidence": "unproven",
+      "description": "Raises the multimedia scheduler's \"Games\" profile from Medium to High, with priority 6.",
+      "benefit": "Only affects games that sign up for this profile. Few do, so most people notice nothing.",
+      "breaks": "Audio programs can get less time while such a game runs.",
+      "restart": "restart",
+      "actions": [
+        { "type": "registry", "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "kind": "string", "value": "High", "default": "Medium" },
+        { "type": "registry", "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "kind": "dword", "value": "6", "default": "2" }
+      ]
+    },
+    {
+      "id": "scheduler.foreground-priority", "category": "scheduler", "name": "Short, fixed time slices", "risk": "Advanced", "evidence": "unproven",
+      "description": "Sets Win32PrioritySeparation to 0x2A: short time slices of equal length, with the highest boost for the active window.",
+      "benefit": "Some people report steadier input. There is no solid measurement that shows it.",
+      "breaks": "Background programs such as streaming software can behave differently.",
+      "restart": "none",
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "kind": "dword", "value": "42", "default": "2" }]
+    },
+    {
+      "id": "scheduler.timer-resolution", "category": "scheduler", "name": "System-wide timer resolution", "risk": "Advanced", "evidence": "documented",
+      "description": "In Windows 11, a program's request for a finer timer only counts for itself. This brings back the older behavior where it counts for everything.",
+      "benefit": "Helps older games and tools that rely on another program raising the timer. Others gain nothing.",
+      "breaks": "Uses more power whenever any program asks for a fine timer.",
+      "restart": "restart", "requires": { "minBuild": 22000 },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel", "name": "GlobalTimerResolutionRequests", "kind": "dword", "value": "1", "default": "absent" }]
+    },
+    {
+      "id": "scheduler.dynamic-tick", "category": "scheduler", "name": "Constant timer tick", "risk": "Advanced", "evidence": "unproven",
+      "description": "Changes the boot option disabledynamictick, so the kernel timer keeps ticking while the PC is idle.",
+      "benefit": "Can help with rare audio crackling. No reliable gain in games.",
+      "breaks": "The PC uses more power when idle. This changes the boot configuration.",
+      "restart": "restart", "warnings": ["boot"], "requires": { "desktopOnly": true },
+      "actions": [{ "type": "bcd", "name": "disabledynamictick", "value": "true", "default": "absent" }]
+    },
+
+    {
+      "id": "power.core-parking", "category": "power", "name": "Keep all cores awake", "risk": "Advanced", "evidence": "documented",
+      "description": "Stops Windows from parking processor cores in the current power plan while plugged in.",
+      "benefit": "Sudden load is spread faster. Small effect on modern processors.",
+      "breaks": "More power use and heat when idle. Can lower the top boost speed of single cores.",
+      "restart": "none", "requires": { "desktopOnly": true, "notDualCcdX3d": true },
+      "actions": [{ "type": "power", "subgroup": "54533251-82be-4824-96c1-47b60b740d00", "setting": "0cc5b647-c1df-4637-891a-dec35c318583", "source": "ac", "value": "100" }]
+    },
+    {
+      "id": "power.boost-mode", "category": "power", "name": "Aggressive processor boost", "risk": "Advanced", "evidence": "documented",
+      "description": "Sets the processor boost mode of the current power plan to Aggressive while plugged in.",
+      "benefit": "The processor raises its clock sooner. Many PCs already use this value.",
+      "breaks": "More heat and fan noise.",
+      "restart": "none", "requires": { "desktopOnly": true },
+      "actions": [{ "type": "power", "subgroup": "54533251-82be-4824-96c1-47b60b740d00", "setting": "be337238-0d82-4146-a960-4f3749d470c7", "source": "ac", "value": "2" }]
+    },
+    {
+      "id": "power.throttling", "category": "power", "name": "No power throttling", "risk": "Advanced", "evidence": "documented",
+      "description": "Stops Windows from running background programs in a power-saving mode.",
+      "benefit": "Background work such as rendering or compiling finishes sooner.",
+      "breaks": "More power use. On Intel processors with efficiency cores, background work can take time from the fast cores.",
+      "restart": "restart", "requires": { "desktopOnly": true },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "kind": "dword", "value": "1", "default": "absent" }]
+    },
+    {
+      "id": "power.pcie", "category": "power", "name": "No PCI Express power saving", "risk": "Advanced", "evidence": "documented",
+      "description": "Keeps the connection to graphics cards and SSDs fully awake while plugged in.",
+      "benefit": "Fixes devices that stutter or drop out when they wake up.",
+      "breaks": "Slightly more power use when idle.",
+      "restart": "none", "presets": ["gaming", "extreme"], "requires": { "desktopOnly": true },
+      "actions": [{ "type": "power", "subgroup": "501a4d13-42af-4429-9fd1-a8218c268e20", "setting": "ee12f906-d277-404b-b6da-e5fa1a576df5", "source": "ac", "value": "0", "default": "1" }]
+    },
+    {
+      "id": "power.usb-suspend", "category": "power", "name": "No USB selective suspend", "risk": "Advanced", "evidence": "documented",
+      "description": "Windows no longer puts idle USB devices to sleep while plugged in.",
+      "benefit": "Fixes headsets, mice and audio interfaces that disconnect or lag after a pause.",
+      "breaks": "Slightly more power use when idle.",
+      "restart": "none", "presets": ["gaming", "extreme"], "requires": { "desktopOnly": true },
+      "actions": [{ "type": "power", "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3", "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", "source": "ac", "value": "0", "default": "1" }]
+    },
+
+    {
+      "id": "memory.compression", "category": "memory", "name": "Turn off memory compression", "risk": "Advanced", "evidence": "unproven",
+      "description": "Windows compresses memory that is rarely used. This turns that off.",
+      "benefit": "Saves a little processor time. With enough memory, Windows hardly compresses anything anyway.",
+      "breaks": "Programs use more memory, and Windows writes to disk sooner when it runs out.",
+      "restart": "restart", "requires": { "minRamGb": 16 },
+      "actions": [{ "type": "memoryAgent", "name": "MemoryCompression", "value": "false", "default": "true" }]
+    },
+    {
+      "id": "memory.paging-executive", "category": "memory", "name": "Keep the kernel in memory", "risk": "Advanced", "evidence": "unproven",
+      "description": "Sets DisablePagingExecutive, so drivers and kernel code are never moved to disk.",
+      "benefit": "Meant for driver developers. With enough memory it makes no difference you would notice.",
+      "breaks": "Less memory is available to programs.",
+      "restart": "restart", "requires": { "minRamGb": 16 },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "DisablePagingExecutive", "kind": "dword", "value": "1", "default": "0" }]
+    },
+    {
+      "id": "memory.service-hosts", "category": "memory", "name": "Group Windows services", "risk": "Advanced", "evidence": "documented",
+      "description": "Runs several Windows services in one process again, as on PCs with little memory.",
+      "benefit": "Fewer processes and a bit less memory use. It does not make programs faster.",
+      "breaks": "When one service crashes, others in its group stop too. Some Xbox services can be affected.",
+      "restart": "restart", "requires": { "maxRamGb": 63 },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control", "name": "SvcHostSplitThresholdInKB", "kind": "dword", "value": "67108864", "default": "3670016" }]
+    },
+    {
+      "id": "memory.sysmain", "category": "memory", "name": "Turn off SysMain", "risk": "Advanced", "evidence": "unproven",
+      "description": "Disables the service that loads often used programs into memory ahead of time.",
+      "benefit": "Less background disk activity. On an SSD the difference is small either way.",
+      "breaks": "Programs you use often can start a little slower.",
+      "restart": "none", "requires": { "ssd": true },
+      "actions": [{ "type": "service", "name": "SysMain", "value": "disabled", "default": "auto" }]
+    },
+    {
+      "id": "memory.search-index", "category": "memory", "name": "Turn off search indexing", "risk": "Advanced", "evidence": "documented",
+      "description": "Disables the service that keeps a list of your files for quick searches.",
+      "benefit": "No more background indexing. Useful on slow disks.",
+      "breaks": "Search in Start, Explorer and Outlook becomes slow or incomplete.",
+      "restart": "none",
+      "actions": [{ "type": "service", "name": "WSearch", "value": "disabled", "default": "delayed" }]
+    },
+    {
+      "id": "memory.print-spooler", "category": "memory", "name": "Turn off printing", "risk": "Advanced", "evidence": "documented",
+      "description": "Disables the print service.",
+      "benefit": "One less service with a history of security problems, if you never print.",
+      "breaks": "You cannot print, not even to a PDF file.",
+      "restart": "none",
+      "actions": [{ "type": "service", "name": "Spooler", "value": "disabled", "default": "auto" }]
+    },
+    {
+      "id": "memory.maps-demo", "category": "memory", "name": "Turn off offline maps and demo mode", "risk": "Advanced", "evidence": "documented",
+      "description": "Disables the services for offline maps and for store display PCs.",
+      "benefit": "Two services fewer that most people never use.",
+      "breaks": "Offline maps are no longer updated.",
+      "restart": "none", "presets": ["gaming", "extreme"],
+      "actions": [
+        { "type": "service", "name": "MapsBroker", "value": "disabled", "default": "delayed" },
+        { "type": "service", "name": "RetailDemo", "value": "disabled", "default": "manual" }
+      ]
+    },
+
+    {
+      "id": "devices.gpu-affinity", "category": "devices", "name": "Spread graphics card interrupts", "risk": "Advanced", "evidence": "unproven",
+      "description": "Asks Windows to spread the graphics card's interrupts over all cores (policy 5).",
+      "benefit": "Can relieve the first core. The effect depends on the driver and is often zero.",
+      "breaks": "Rarely, more stutter. Turn it off again if that happens.",
+      "restart": "restart",
+      "actions": [{ "type": "device", "device": "gpu", "needsInterrupt": "msi", "key": "Device Parameters\\Interrupt Management\\Affinity Policy", "name": "DevicePolicy", "kind": "dword", "value": "5", "default": "absent" }]
+    },
+    {
+      "id": "devices.nic-affinity", "category": "devices", "name": "Spread network card interrupts", "risk": "Advanced", "evidence": "unproven",
+      "description": "Asks Windows to spread the network card's interrupts over all cores (policy 5).",
+      "benefit": "Can relieve the first core during fast downloads. Most drivers already do this themselves.",
+      "breaks": "Rarely, lower network speed. Turn it off again if that happens.",
+      "restart": "restart",
+      "actions": [{ "type": "device", "device": "nic", "needsInterrupt": "msi", "key": "Device Parameters\\Interrupt Management\\Affinity Policy", "name": "DevicePolicy", "kind": "dword", "value": "5", "default": "absent" }]
+    },
+    {
+      "id": "devices.gpu-msi", "category": "devices", "name": "Message-signaled interrupts for graphics", "risk": "Extreme", "evidence": "documented",
+      "description": "Switches the graphics card from shared interrupt lines to MSI mode. Only offered when the hardware reports support.",
+      "benefit": "Avoids delays from sharing a line with other devices. Current drivers usually turn this on themselves.",
+      "breaks": "If the driver cannot handle it, the screen can stay black after a restart. You would then need the recovery script.",
+      "restart": "restart", "warnings": ["recovery"],
+      "actions": [{ "type": "device", "device": "gpu", "needsInterrupt": "msi", "key": "Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties", "name": "MSISupported", "kind": "dword", "value": "1" }]
+    },
+    {
+      "id": "devices.nic-msi", "category": "devices", "name": "Message-signaled interrupts for network", "risk": "Extreme", "evidence": "documented",
+      "description": "Switches network cards from shared interrupt lines to MSI mode. Only offered when the hardware reports support.",
+      "benefit": "Avoids delays from sharing a line with other devices. Current drivers usually turn this on themselves.",
+      "breaks": "If the driver cannot handle it, the network stops working until you undo this.",
+      "restart": "restart", "warnings": ["recovery"],
+      "actions": [{ "type": "device", "device": "nic", "needsInterrupt": "msi", "key": "Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties", "name": "MSISupported", "kind": "dword", "value": "1" }]
+    },
+
+    {
+      "id": "security.memory-integrity", "category": "security", "name": "Turn off Memory Integrity", "risk": "Extreme", "evidence": "documented",
+      "description": "Turns off HVCI, which checks every driver inside a protected area before it may run.",
+      "benefit": "A few percent more speed in some games, mostly on processors from before 2020.",
+      "breaks": "Malicious or faulty drivers can take over Windows more easily. Some anti-cheats refuse to start.",
+      "restart": "restart", "presets": ["extreme"], "warnings": ["anticheat", "security", "recovery"], "requires": { "feature": "hvci-unlocked" },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "name": "Enabled", "kind": "dword", "value": "0" }]
+    },
+    {
+      "id": "security.vbs", "category": "security", "name": "Turn off virtualization-based security", "risk": "Extreme", "evidence": "documented",
+      "description": "Turns off the protected area that Memory Integrity and Credential Guard run in.",
+      "benefit": "Removes the remaining overhead of these protections.",
+      "breaks": "Stored sign-in secrets are less protected. Some anti-cheats require VBS, Secure Boot or TPM. Hyper-V and WSL keep working.",
+      "restart": "restart", "presets": ["extreme"], "warnings": ["anticheat", "security", "recovery"], "requires": { "feature": "vbs-unlocked" },
+      "actions": [{ "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "name": "EnableVirtualizationBasedSecurity", "kind": "dword", "value": "0" }]
+    },
+    {
+      "id": "security.cpu-mitigations", "category": "security", "name": "Turn off processor mitigations", "risk": "Extreme", "evidence": "documented",
+      "description": "Turns off Windows' protection against Spectre and Meltdown.",
+      "benefit": "Noticeable on older processors with heavy disk or network load. Close to nothing on recent ones.",
+      "breaks": "Malicious websites or programs can read data such as passwords from memory. Do not use this on a PC you bank or work on.",
+      "restart": "restart", "presets": ["extreme"], "warnings": ["anticheat", "security", "recovery"],
+      "actions": [
+        { "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "FeatureSettingsOverride", "kind": "dword", "value": "3", "default": "absent" },
+        { "type": "registry", "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "FeatureSettingsOverrideMask", "kind": "dword", "value": "3", "default": "absent" }
+      ]
+    },
+    {
+      "id": "security.idle-states", "category": "security", "name": "Turn off processor idle states", "risk": "Extreme", "evidence": "documented",
+      "description": "Keeps every core running at all times in the current power plan while plugged in.",
+      "benefit": "Removes the tiny delay of waking a core. Only of interest for latency measurements.",
+      "breaks": "Constant high power use and heat. Often lowers the top boost speed. Task Manager shows 100% load.",
+      "restart": "none", "warnings": ["heat", "recovery"], "requires": { "desktopOnly": true },
+      "actions": [{ "type": "power", "subgroup": "54533251-82be-4824-96c1-47b60b740d00", "setting": "5d76a2ca-e8c0-402f-a133-2158492d58ad", "source": "ac", "value": "1", "default": "0" }]
+    },
+    {
+      "id": "security.aggressive-services", "category": "security", "name": "Disable many optional services", "risk": "Extreme", "evidence": "unproven",
+      "description": "Disables error reporting, compatibility help, diagnostics, location, phone, scanner, wallet, moved-shortcut tracking and Insider services.",
+      "benefit": "Fewer processes in the background. Do not expect higher frame rates.",
+      "breaks": "Scanners, location, Night light by sunset, automatic time zone, troubleshooters and Insider builds stop working.",
+      "restart": "restart", "warnings": ["recovery"],
+      "actions": [
+        { "type": "service", "name": "WerSvc", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "PcaSvc", "value": "disabled", "default": "delayed" },
+        { "type": "service", "name": "DPS", "value": "disabled", "default": "auto" },
+        { "type": "service", "name": "WdiServiceHost", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "WdiSystemHost", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "lfsvc", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "PhoneSvc", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "stisvc", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "SEMgrSvc", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "WalletService", "value": "disabled", "default": "manual" },
+        { "type": "service", "name": "TrkWks", "value": "disabled", "default": "auto" },
+        { "type": "service", "name": "wisvc", "value": "disabled", "default": "manual" }
+      ]
+    }
+  ]
+}

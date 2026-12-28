@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>KernelTweak</RootNamespace>
+    <AssemblyName>KernelTweak</AssemblyName>
+    <AssemblyTitle>KernelTweak</AssemblyTitle>
+    <Description>Reversible kernel-level settings, debloat and cleanup for Windows 10 and 11</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EventSourceSupport>false</EventSourceSupport>
+    <StartupObject>KernelTweak.Program</StartupObject>
+    <!-- An elevated app must not load code that an environment variable points to. -->
+    <StartupHookSupport>false</StartupHookSupport>
+    <NoWarn>$(NoWarn);CA1416;WFO5001</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Nothing may be unpacked to a user-writable temp folder by an elevated process. -->
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" GeneratePathProperty="true" />
+    <PackageReference Include="System.Management" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\**\*.json" LogicalName="data/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="wwwroot\**\*" LogicalName="www/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <EmbeddedResource Include="..\..\LICENSE.txt;..\..\DISCLAIMER.md;..\..\THIRD-PARTY-NOTICES.md" LogicalName="docs/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The WebView2 loader travels inside the program and is unpacked to the admin-only data folder. -->
+  <Target Name="EmbedWebViewLoader" BeforeTargets="AssignTargetPaths;ResourcesGenerator;CoreResGen;CreateManifestResourceNames">
+    <ItemGroup>
+      <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="native/WebView2Loader.dll" />
+    </ItemGroup>
+  </Target>
+
+  <!-- One file only: native parts that WinForms does not use would otherwise land next to it. -->
+  <Target Name="DropLooseNativeFiles" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'WebView2Loader.dll' Or '%(Filename)%(Extension)' == 'D3DCompiler_47_cor3.dll' Or '%(Filename)%(Extension)' == 'PenImc_cor3.dll' Or '%(Filename)%(Extension)' == 'PresentationNative_cor3.dll' Or '%(Filename)%(Extension)' == 'vcruntime140_cor3.dll' Or '%(Filename)%(Extension)' == 'wpfgfx_cor3.dll' Or '%(Filename)%(Extension)' == 'aspnetcorev2_inprocess.dll' Or '%(Extension)' == '.xml'" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KernelTweak.Tests" />
+    <InternalsVisibleTo Include="KernelTweak.DevHost" />
+  </ItemGroup>
+</Project>

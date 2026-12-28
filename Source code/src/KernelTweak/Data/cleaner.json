@@ -1,0 +1,117 @@
+{
+  "targets": [
+    {
+      "id": "temp",
+      "name": "Temporary files",
+      "about": "Leftovers in the Windows and personal Temp folders that are older than one day. Files in use are kept.",
+      "default": true,
+      "minAgeHours": 24,
+      "folders": [
+        { "root": "LocalAppData", "path": "Temp" },
+        { "root": "Windows", "path": "Temp" }
+      ]
+    },
+    {
+      "id": "error-reports",
+      "name": "Windows error reports",
+      "about": "Reports that were already sent or are waiting to be sent to Microsoft. You only need them to look into a crash.",
+      "default": true,
+      "minAgeHours": 24,
+      "folders": [
+        { "root": "ProgramData", "path": "Microsoft\\Windows\\WER\\ReportArchive" },
+        { "root": "ProgramData", "path": "Microsoft\\Windows\\WER\\ReportQueue" },
+        { "root": "LocalAppData", "path": "Microsoft\\Windows\\WER\\ReportArchive" },
+        { "root": "LocalAppData", "path": "Microsoft\\Windows\\WER\\ReportQueue" }
+      ]
+    },
+    {
+      "id": "crash-dumps",
+      "name": "App crash dumps",
+      "about": "Memory snapshots from crashed apps. Keep them if you are sending one to a developer.",
+      "minAgeHours": 24,
+      "folders": [
+        { "root": "LocalAppData", "path": "CrashDumps", "files": "*.dmp" }
+      ]
+    },
+    {
+      "id": "thumbnails",
+      "name": "Thumbnail cache",
+      "about": "Small previews in File Explorer. Windows builds them again, so folders with many pictures open slower at first.",
+      "minAgeHours": 0,
+      "folders": [
+        { "root": "LocalAppData", "path": "Microsoft\\Windows\\Explorer", "files": "thumbcache_*.db", "recurse": false }
+      ]
+    },
+    {
+      "id": "shader-cache",
+      "name": "Graphics shader cache",
+      "about": "Helps when a game shows graphics errors after a driver update. Games rebuild it and can stutter or load slower the first time.",
+      "minAgeHours": 1,
+      "folders": [
+        { "root": "LocalAppData", "path": "D3DSCache" },
+        { "root": "LocalAppData", "path": "NVIDIA\\DXCache" },
+        { "root": "LocalAppData", "path": "NVIDIA\\GLCache" },
+        { "root": "LocalAppData", "path": "AMD\\DxCache" },
+        { "root": "LocalAppData", "path": "AMD\\DxcCache" },
+        { "root": "LocalAppData", "path": "AMD\\VkCache" },
+        { "root": "LocalAppData", "path": "Intel\\ShaderCache" }
+      ]
+    },
+    {
+      "id": "edge-cache",
+      "group": "browsers",
+      "name": "Edge browser cache",
+      "about": "Saved copies of web pages. Passwords, cookies, history and bookmarks are never touched.",
+      "minAgeHours": 0,
+      "notWhileRunning": ["msedge"],
+      "folders": [
+        { "root": "LocalAppData", "path": "Microsoft\\Edge\\User Data\\*\\Cache\\Cache_Data" },
+        { "root": "LocalAppData", "path": "Microsoft\\Edge\\User Data\\*\\Code Cache" },
+        { "root": "LocalAppData", "path": "Microsoft\\Edge\\User Data\\*\\GPUCache" }
+      ]
+    },
+    {
+      "id": "chrome-cache",
+      "group": "browsers",
+      "name": "Chrome browser cache",
+      "about": "Saved copies of web pages. Passwords, cookies, history and bookmarks are never touched.",
+      "minAgeHours": 0,
+      "notWhileRunning": ["chrome"],
+      "folders": [
+        { "root": "LocalAppData", "path": "Google\\Chrome\\User Data\\*\\Cache\\Cache_Data" },
+        { "root": "LocalAppData", "path": "Google\\Chrome\\User Data\\*\\Code Cache" },
+        { "root": "LocalAppData", "path": "Google\\Chrome\\User Data\\*\\GPUCache" }
+      ]
+    },
+    {
+      "id": "brave-cache",
+      "group": "browsers",
+      "name": "Brave browser cache",
+      "about": "Saved copies of web pages. Passwords, cookies, history and bookmarks are never touched.",
+      "minAgeHours": 0,
+      "notWhileRunning": ["brave"],
+      "folders": [
+        { "root": "LocalAppData", "path": "BraveSoftware\\Brave-Browser\\User Data\\*\\Cache\\Cache_Data" },
+        { "root": "LocalAppData", "path": "BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache" },
+        { "root": "LocalAppData", "path": "BraveSoftware\\Brave-Browser\\User Data\\*\\GPUCache" }
+      ]
+    },
+    {
+      "id": "firefox-cache",
+      "group": "browsers",
+      "name": "Firefox browser cache",
+      "about": "Saved copies of web pages. Passwords, cookies, history and bookmarks are never touched.",
+      "minAgeHours": 0,
+      "notWhileRunning": ["firefox"],
+      "folders": [
+        { "root": "LocalAppData", "path": "Mozilla\\Firefox\\Profiles\\*\\cache2" }
+      ]
+    },
+    {
+      "id": "idle-services",
+      "name": "Optional background services",
+      "about": "Stops diagnostics, offline maps, retail demo, moved-shortcut tracking and error reporting until Windows needs them again. Frees a little memory, no disk space.",
+      "stopServices": ["DiagTrack", "MapsBroker", "RetailDemo", "TrkWks", "WerSvc"]
+    }
+  ]
+}

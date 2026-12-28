@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>KernelTweak</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-tweaks" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+    <symbol id="i-debloat" viewBox="0 0 24 24"><rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><path d="m14 14 5.4 5.4M19.4 14 14 19.4"/></symbol>
+    <symbol id="i-cleaner" viewBox="0 0 24 24"><path d="M14.5 4 10 12.5M7.4 11.2l6.8 3.6c.9.5 1.2 1.6.7 2.5L13.4 20H4.6c1.7-1.6 2-3.7 1.7-6.2.1-2 .1-2.1 1.1-2.600z"/><path d="M18.5 15.500v3M17 17h3"/></symbol>
+    <symbol id="i-backups" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 1 2.4 5.5"/><path d="M4 8.2 4.6 12l3.8-.7"/><path d="M12 8v4.300l2.8 1.7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M10.46 5.58L10.68 3.20L13.32 3.20L13.54 5.58L15.45 6.37L17.29 4.85L19.15 6.71L17.63 8.55L18.42 10.46L20.80 10.68L20.80 13.32L18.42 13.54L17.63 15.45L19.15 17.29L17.29 19.15L15.45 17.63L13.54 18.42L13.32 20.80L10.68 20.80L10.46 18.42L8.55 17.63L6.71 19.15L4.85 17.29L6.37 15.45L5.58 13.54L3.20 13.32L3.20 10.68L5.58 10.46L6.37 8.55L4.85 6.71L6.71 4.85L8.55 6.37z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.5 19h17z"/><path d="M12 10v4M12 16.600v.1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
+  </svg>
+
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="shell" id="shell" hidden>
+    <nav class="rail" aria-label="Pages">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M32.6 11.700a16 16 0 1 1-17.2 0"/><circle cx="24" cy="24" r="5"/></svg>
+      <div class="rail-pages" id="rail"></div>
+      <button class="rail-item" data-page="settings" type="button" aria-label="Settings and logs"><svg class="icon"><use href="#i-settings"/></svg></button>
+    </nav>
+    <main id="page" tabindex="-1"></main>
+  </div>
+
+  <div class="pending" id="pending" role="region" aria-label="Pending changes" inert>
+    <span id="pending-count" aria-live="polite"></span>
+    <button class="link" type="button" id="pending-clear">Discard</button>
+    <button class="button quiet" type="button" id="pending-review">Review</button>
+    <button class="button" type="button" id="pending-apply">Apply</button>
+  </div>
+
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+</body>
+</html>

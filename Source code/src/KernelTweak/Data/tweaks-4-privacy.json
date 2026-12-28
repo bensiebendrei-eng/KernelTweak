@@ -1,0 +1,685 @@
+{
+  "tweaks": [
+    {
+      "id": "ads.start",
+      "category": "ads",
+      "name": "No app suggestions in Start",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Stops Windows from showing and silently installing suggested apps.",
+      "benefit": "A cleaner Start menu, and fewer apps that appear by themselves.",
+      "breaks": "Nothing.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "ads.start-recommendations",
+      "category": "ads",
+      "name": "No tips in Start recommendations",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Removes tips, shortcuts and new app suggestions from the Recommended area.",
+      "benefit": "Recommended only shows your own files and apps.",
+      "breaks": "Nothing.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "requires": {
+        "minBuild": 22621
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "ads.tips",
+      "category": "ads",
+      "name": "No Windows tips",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Turns off tips, the welcome screen after updates and suggestions in notifications.",
+      "benefit": "Fewer interruptions.",
+      "breaks": "Nothing.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "ads.settings",
+      "category": "ads",
+      "name": "No suggestions in Settings",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Removes suggested content from the Settings app.",
+      "benefit": "Settings shows settings only.",
+      "breaks": "Nothing.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "ads.lock-screen",
+      "category": "ads",
+      "name": "No tips on the lock screen",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Removes \"fun facts, tips and tricks\" from the lock screen.",
+      "benefit": "Only your picture and the time.",
+      "breaks": "Nothing. Windows Spotlight pictures keep working.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "RotatingLockScreenOverlayEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "ads.explorer",
+      "category": "ads",
+      "name": "No ads in File Explorer",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Turns off \"sync provider notifications\", which Microsoft uses for OneDrive and Office offers.",
+      "benefit": "No banners above your files.",
+      "breaks": "OneDrive status messages inside Explorer are hidden too.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "ads.finish-setup",
+      "category": "ads",
+      "name": "No \"finish setting up your PC\"",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Stops the full-screen reminder that promotes Microsoft services after signing in.",
+      "benefit": "You get to the desktop directly.",
+      "breaks": "Nothing.",
+      "restart": "none",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "ads.consumer-features",
+      "category": "ads",
+      "name": "Block sponsored apps for new accounts",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Stops Windows from adding sponsored apps to new accounts.",
+      "benefit": "New accounts start clean.",
+      "breaks": "Nothing.",
+      "restart": "restart",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "requires": {
+        "editions": [
+          "Enterprise",
+          "Education",
+          "IoTEnterprise"
+        ]
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "kind": "dword",
+          "value": "1",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "privacy.advertising-id",
+      "category": "privacy",
+      "name": "No advertising ID",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Apps can no longer use a common ID to show you personal ads.",
+      "benefit": "Less tracking between apps.",
+      "breaks": "Nothing. You still see ads, but less personal ones.",
+      "restart": "none",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "privacy.tailored",
+      "category": "privacy",
+      "name": "No tailored experiences",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Microsoft no longer uses your diagnostic data for personal tips and offers.",
+      "benefit": "Less personal advertising.",
+      "breaks": "Nothing.",
+      "restart": "none",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "1"
+        }
+      ]
+    },
+    {
+      "id": "privacy.feedback",
+      "category": "privacy",
+      "name": "No feedback requests",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Windows no longer asks for your opinion.",
+      "benefit": "Fewer notifications.",
+      "breaks": "Nothing. Feedback Hub still works.",
+      "restart": "none",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "privacy.diagnostic-data",
+      "category": "privacy",
+      "name": "Only required diagnostic data",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Limits diagnostic data to the smallest amount that Windows Home and Pro allow.",
+      "benefit": "Less data goes to Microsoft.",
+      "breaks": "Settings shows that this is managed. Windows Insider builds need optional data.",
+      "restart": "restart",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "kind": "dword",
+          "value": "1",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "privacy.activity-history",
+      "category": "privacy",
+      "name": "No activity history",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Windows no longer stores or uploads a list of opened apps and files.",
+      "benefit": "Less tracking on the PC and in the Microsoft account.",
+      "breaks": "Nothing on current versions. Timeline in old Windows 10 versions stays empty.",
+      "restart": "restart",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        },
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "privacy.telemetry-service",
+      "category": "privacy",
+      "name": "Turn off the telemetry service",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Disables \"Connected User Experiences and Telemetry\" (DiagTrack), which sends diagnostic data.",
+      "benefit": "No diagnostic uploads through this service, and one process less.",
+      "breaks": "Some Microsoft support tools and Insider builds do not work without it.",
+      "restart": "none",
+      "presets": [
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "name": "DiagTrack",
+          "value": "disabled",
+          "default": "auto"
+        }
+      ]
+    },
+    {
+      "id": "privacy.telemetry-tasks",
+      "category": "privacy",
+      "name": "Turn off data collection tasks",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Disables scheduled tasks for the customer experience program, compatibility data and disk statistics.",
+      "benefit": "Avoids sudden disk activity from the compatibility check.",
+      "breaks": "Before a large update, Windows knows less about incompatible programs.",
+      "restart": "none",
+      "presets": [
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+          "value": "disabled",
+          "default": "enabled"
+        },
+        {
+          "type": "task",
+          "key": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
+          "value": "disabled",
+          "default": "enabled"
+        }
+      ]
+    },
+    {
+      "id": "extras.search-highlights",
+      "category": "extras",
+      "name": "No search highlights",
+      "risk": "Safe",
+      "evidence": "documented",
+      "description": "Removes the changing pictures and stories from the search box.",
+      "benefit": "A calmer search window.",
+      "breaks": "Nothing.",
+      "restart": "signout",
+      "presets": [
+        "safe",
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsDynamicSearchBoxEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "extras.web-search",
+      "category": "extras",
+      "name": "No web results in Start",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Start and Search only look for things on this PC.",
+      "benefit": "Faster, quieter results, and what you type is not sent to Bing.",
+      "breaks": "Web answers and Store results disappear from Start.",
+      "restart": "signout",
+      "presets": [
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "kind": "dword",
+          "value": "1",
+          "default": "absent"
+        },
+        {
+          "type": "registry",
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "BingSearchEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "extras.widgets",
+      "category": "extras",
+      "name": "Turn off Widgets",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Turns off the widgets board and its taskbar button.",
+      "benefit": "Fewer background processes.",
+      "breaks": "Weather and news are gone from the taskbar and lock screen.",
+      "restart": "restart",
+      "presets": [
+        "gaming",
+        "extreme"
+      ],
+      "requires": {
+        "minBuild": 22000
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "extras.news-feed",
+      "category": "extras",
+      "name": "Turn off News and interests",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Removes the news and weather field from the Windows 10 taskbar.",
+      "benefit": "Fewer background processes.",
+      "breaks": "Weather and news are gone from the taskbar.",
+      "restart": "restart",
+      "presets": [
+        "gaming",
+        "extreme"
+      ],
+      "requires": {
+        "maxBuild": 19045
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+          "name": "EnableFeeds",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "extras.recall",
+      "category": "extras",
+      "name": "Turn off Recall",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Stops Windows from saving snapshots of your screen and removes the feature's availability.",
+      "benefit": "Nothing on your screen is recorded.",
+      "breaks": "Recall no longer works. Windows deletes the snapshots it already took, and undoing this tweak does not bring them back.",
+      "restart": "restart",
+      "requires": {
+        "minBuild": 26100,
+        "feature": "recall"
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "kind": "dword",
+          "value": "1",
+          "default": "absent"
+        },
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    },
+    {
+      "id": "extras.edge-background",
+      "category": "extras",
+      "name": "No Edge in the background",
+      "risk": "Advanced",
+      "evidence": "documented",
+      "description": "Edge no longer starts with Windows or keeps running after you close it.",
+      "benefit": "Less memory use if you use another browser.",
+      "breaks": "Edge opens a little slower. Its settings page says that it is managed.",
+      "restart": "signout",
+      "presets": [
+        "gaming",
+        "extreme"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "StartupBoostEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        },
+        {
+          "type": "registry",
+          "key": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BackgroundModeEnabled",
+          "kind": "dword",
+          "value": "0",
+          "default": "absent"
+        }
+      ]
+    }
+  ]
+}

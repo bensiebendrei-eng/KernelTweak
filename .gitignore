@@ -1,0 +1,29 @@
+# Build output. The finished program is on the releases page.
+/KernelTweak.exe
+bin/
+obj/
+artifacts/
+publish/
+*.pdb
+*.user
+*.suo
+.vs/
+.idea/
+.claude/
+.vscode/
+TestResults/
+
+# Anything KernelTweak writes at runtime
+Logs/
+Backups/
+Recovery/
+*.log
+settings.json
+ledger.json
+*.WebView2/
+WebView/
+
+# Local notes and secrets
+PROGRESS.md
+*.local.*
+.env
