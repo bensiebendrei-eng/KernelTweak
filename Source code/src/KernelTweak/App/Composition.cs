@@ -57,7 +57,7 @@ public static class Composition
         var ledger = new JsonState<LedgerData>(paths.LedgerFile, () => new LedgerData());
         var settings = new JsonState<AppSettings>(paths.SettingsFile, () => new AppSettings());
         var planner = new Planner(catalog, new TweakResolver(probe, power), stores, probe, ledger, settings);
-        var backups = new BackupStore(paths, source, planner.Snapshot, ledger, log);
+        var backups = new BackupStore(paths, source, planner.Snapshot, ledger, () => settings.Value.FullBackups, log);
         var recovery = new RecoveryWriter(paths, boot, log);
         var removed = new JsonState<RemovedApps>(Path.Combine(paths.Root, "removed-apps.json"), () => new RemovedApps());
         return new AppServices

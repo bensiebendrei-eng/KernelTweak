@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- New: full backups before a change can be turned off in Settings. The original values are still saved, so tweaks can be undone, and a problem with a backup no longer stops a change
+- Changed: when Windows Management (WMI) does not answer, you can continue without a restore point. The rest of the backup is still made
+- Fixed: Extreme tweaks failed on PCs that another boot loader starts. Boot settings are now left alone there, with the reason shown, and everything else works
+- Fixed: a damaged backup folder is now reported as a failed backup
+
 ## 1.0.1
 
 - Fixed: KernelTweak did not start as administrator and showed "Microsoft Edge can't read and write to its data directory"

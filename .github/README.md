@@ -22,7 +22,7 @@ To look around without changing anything, start it on a simulated PC:
 - **Tweaks:** 63 documented settings in three risk levels. Each one says what it does, what can break and how strong the evidence is.
 - **Debloat:** removes Store apps you do not need, and turns off ads and telemetry. Essential apps are protected.
 - **Cleaner:** shows temporary files first, then deletes them. It can also run on a schedule.
-- **Backups:** made and checked before every change. Undo one tweak, restore a backup or revert everything.
+- **Backups:** made and checked before every change, unless you turn that off. Undo one tweak, restore a backup or revert everything.
 
 It is not a kernel driver, works offline and has no telemetry, ads or accounts. It never turns off Microsoft Defender, the firewall or Windows Update.
 

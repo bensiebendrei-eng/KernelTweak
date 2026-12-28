@@ -1,5 +1,5 @@
 import { h, api, act, icon, sheet, closeSheet, toast, runJob, fold, note, confirmBox, plural } from './ui.js';
-import { loadTweaks, showResult } from './changes.js';
+import { loadTweaks, showResult, restoreChoice } from './changes.js';
 import { tweakGroups } from './tweaklist.js';
 
 let tab = 'apps';
@@ -49,14 +49,6 @@ async function apps(ctx) {
   };
 }
 
-/** Restore point choice shared by app removals. Calls back with "create", "skip" or null. */
-function protectionChoice(protection, set, retry) {
-  set(protection === 'on' ? 'create' : protection === 'blocked' ? 'skip' : null);
-  return protection === 'off' && h('div', {},
-    note('System Protection is off, so Windows cannot make a restore point.', { action: h('button', { class: 'button quiet', type: 'button', onclick: act(async () => { await api('protection/enable', {}); toast('System Protection is on.'); retry(); }) }, 'Turn it on') }),
-    confirmBox('Continue without a restore point', 'KernelTweak still saves a list of your installed apps.', on => set(on ? 'skip' : null)));
-}
-
 function confirmRemove(data, ctx) {
   const list = data.apps.filter(a => chosen.has(a.id));
   let block = true, restorePoint = null;
@@ -68,7 +60,7 @@ function confirmRemove(data, ctx) {
       showResult(result);
     } catch (e) { toast(e.message); await ctx.reload(); }
   }) }, `Remove ${plural(list.length, 'app')}`);
-  const choice = protectionChoice(data.protection, v => { restorePoint = v; go.disabled = !v; }, async () => confirmRemove(await api('apps'), ctx));
+  const choice = restoreChoice(data.protection, v => { restorePoint = v; go.disabled = !v; }, async () => confirmRemove(await api('apps'), ctx), 'Removed apps stay listed on this page, so you can install them again.');
   const risky = list.filter(a => a.group === 'risky');
   sheet({
     title: 'Remove these apps?', text: 'This removes them for everyone on this PC and deletes the data they keep. To get one back you have to install it again.',
@@ -120,7 +112,7 @@ function removeOneDrive(state, protection, waiting, ctx) {
     } catch (e) { toast(e.message); await ctx.reload(); }
   }) }, 'Uninstall');
   const check = () => { go.disabled = !restorePoint || (unsafe && !confirmed); };
-  const choice = protectionChoice(protection, v => { restorePoint = v; check(); }, async () => removeOneDrive(state, (await api('apps')).protection, waiting, ctx));
+  const choice = restoreChoice(protection, v => { restorePoint = v; check(); }, async () => removeOneDrive(state, (await api('apps')).protection, waiting, ctx), 'You can install OneDrive again on this page.');
   sheet({
     title: 'Uninstall OneDrive?', text: 'Files that are only online stay on onedrive.com. Files on this PC stay in the OneDrive folder but are no longer synced.',
     body: [unsafe && note(waiting), unsafe && confirmBox('I have copies of these files', 'They stay on this PC, but not in the cloud.', on => { confirmed = on; check(); }), choice],

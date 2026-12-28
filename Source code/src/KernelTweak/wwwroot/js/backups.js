@@ -6,7 +6,7 @@ export async function backups(ctx) {
   const revert = h('button', { class: 'button', type: 'button', disabled: d.applied === 0, onclick: act(() => ask('Revert everything?', 'Every tweak goes back to the value it had before KernelTweak changed it. Removed apps and cleaned files do not come back.', 'revert-all', {}, ctx)) }, 'Revert everything');
   return {
     body: [
-      h('header', { class: 'head' }, h('div', {}, h('h1', {}, 'Backups'), h('p', {}, 'One is made before every change. The newest ten are kept, and the very first one always stays.')), revert),
+      h('header', { class: 'head' }, h('div', {}, h('h1', {}, 'Backups'), h('p', {}, d.fullBackups ? 'One is made before every change. The newest ten are kept, and the very first one always stays.' : 'Full backups are off in Settings. Before a change, only the original values are saved.')), revert),
       d.backups.length === 0 ? h('p', { class: 'soft' }, 'No backups yet. The first one is made when you apply something.') : h('div', { class: 'timeline' }, d.backups.map(b => moment(b, ctx))),
       d.recovery.exists && h('section', {}, recoveryHelp(d.recovery.path, 'KernelTweak has written a recovery script on this PC. Copy it to a USB stick to be safe.'),
         h('p', {}, h('br'), h('button', { class: 'button quiet', type: 'button', onclick: act(async () => { const r = await api('recovery/export', {}); if (r.ok) toast(`Copied to ${r.path}`); }) }, 'Copy recovery files')))
@@ -19,7 +19,7 @@ function moment(b, ctx) {
   const shown = b.items.slice(0, 4).map(i => i.replace(/: (on|off)$/, mixed ? ' ($1)' : ''));
   const more = b.items.length - shown.length;
   const outcome = { partial: 'Some of these changes failed.', failed: 'These changes failed.', started: 'KernelTweak was closed before this finished.' }[b.outcome];
-  const point = b.restorePoint?.status === 'created' ? 'With Windows restore point.' : b.restorePoint?.status === 'skipped' ? 'Without Windows restore point.' : '';
+  const point = b.restorePoint?.status === 'created' ? 'With Windows restore point.' : { skipped: 'Without Windows restore point.', 'not-wanted': 'Original values only.' }[b.restorePoint?.status] ?? '';
   return h('article', { class: 'moment' },
     h('time', { datetime: b.createdAt }, when(b.createdAt), b.first && ' · First backup'),
     h('h3', {}, b.title),

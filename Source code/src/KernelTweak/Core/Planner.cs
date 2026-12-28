@@ -110,6 +110,7 @@ public sealed class Planner(Catalog catalog, TweakResolver resolver, SettingStor
             var status = active == here.Count ? (applied ? "on" : "on-elsewhere") : applied ? "changed" : active > 0 ? "partial" : "off";
             return new(status, applied ? null : blocked, applied, active, here.Count);
         }
+        catch (UserException ex) { return new("off", blocked ?? ex.Message, applied, 0, 0); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             return new("off", blocked ?? "KernelTweak could not read this setting, so it is left alone.", applied, 0, 0);

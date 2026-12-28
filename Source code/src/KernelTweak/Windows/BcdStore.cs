@@ -54,9 +54,11 @@ public sealed partial class BcdStore : ISettingStore, IBootInfo
     // With /v the first GUID in the output is the entry's own identifier, whatever the language.
     private static string FindLoader()
     {
-        var r = SystemTool.Require("bcdedit.exe", ["/enum", "{current}", "/v"], 20);
+        var r = SystemTool.Run("bcdedit.exe", ["/enum", "{current}", "/v"], 20);
         var m = GuidPattern().Match(r.Output);
-        return m.Success ? m.Value.ToLowerInvariant() : throw new InvalidOperationException("The running boot entry was not found");
+        // Another boot loader can start Windows with an entry that is not in Windows' own list. Guessing one could break the start.
+        return r.ExitCode == 0 && m.Success ? m.Value.ToLowerInvariant()
+            : throw new UserException("This PC was started with a boot entry that is not in Windows' own list, for example by another boot loader. KernelTweak leaves boot settings alone then.", "boot-entry");
     }
 
     public SettingValue Read(SettingAddress a)

@@ -49,7 +49,7 @@ public sealed class Api(AppServices s)
     private sealed record IdRequest(string Id);
     private sealed record OneDriveRequest(bool Confirmed, string RestorePoint);
     private sealed record ScheduleRequest(bool Enabled, string Frequency, int DelayMinutes, int Hour, int Weekday);
-    private sealed record SettingsRequest(bool? WelcomeAccepted = null, bool? ExtremeUnlocked = null, bool? BackgroundMotion = null);
+    private sealed record SettingsRequest(bool? WelcomeAccepted = null, bool? ExtremeUnlocked = null, bool? BackgroundMotion = null, bool? FullBackups = null);
     private sealed record Empty;
 
     public async Task Handle(HttpContext ctx)
@@ -98,8 +98,8 @@ public sealed class Api(AppServices s)
                 "start" => s.Startup.View(),
                 "home" => await Read(Home),
                 "tweaks" => await Read(Tweaks),
-                "backups" => await Read(() => new { backups = s.Backups.List(), applied = s.Ledger.Value.Applied.Count, folder = s.Paths.Backups, recovery = RecoveryView() }),
-                "apps" => await Read(() => new { apps = s.Debloat.List(), removed = s.Debloat.Removed(), protection = s.BackupSource.SystemProtection, managed = s.Probe.Get().Managed }),
+                "backups" => await Read(() => new { backups = s.Backups.List(), applied = s.Ledger.Value.Applied.Count, folder = s.Paths.Backups, fullBackups = s.Settings.Value.FullBackups, recovery = RecoveryView() }),
+                "apps" => await Read(() => new { apps = s.Debloat.List(), removed = s.Debloat.Removed(), protection = s.Backups.RestorePoints, managed = s.Probe.Get().Managed }),
                 "inbox" => await Read(() => new { edge = s.Inbox.Edge(), oneDrive = s.Inbox.OneDrive() }),
                 "cleaner" => await Read(CleanerView),
                 "logs" => await Read(() => new { lines = s.Log.Tail(200) }),
@@ -220,8 +220,9 @@ public sealed class Api(AppServices s)
             {
                 var r = await Body<SettingsRequest>(ctx);
                 var v = s.Settings.Value;
-                s.Settings.Save(v with { WelcomeAccepted = r.WelcomeAccepted ?? v.WelcomeAccepted, ExtremeUnlocked = r.ExtremeUnlocked ?? v.ExtremeUnlocked, BackgroundMotion = r.BackgroundMotion ?? v.BackgroundMotion });
+                s.Settings.Save(v with { WelcomeAccepted = r.WelcomeAccepted ?? v.WelcomeAccepted, ExtremeUnlocked = r.ExtremeUnlocked ?? v.ExtremeUnlocked, BackgroundMotion = r.BackgroundMotion ?? v.BackgroundMotion, FullBackups = r.FullBackups ?? v.FullBackups });
                 if (r.ExtremeUnlocked is { } e) s.Log.Info($"Extreme tweaks {(e ? "unlocked" : "locked")}.");
+                if (r.FullBackups is { } b) s.Log.Info($"Full backups turned {(b ? "on" : "off")}.");
                 return SettingsView();
             }
             case "logs/export":
@@ -243,7 +244,7 @@ public sealed class Api(AppServices s)
 
     private static string RestoreChoice(string value) => value is "create" or "skip" ? value : throw new JsonException();
     private string[] KnownTargets(string[] ids) => s.Cleaner.Targets.Select(t => t.Id).Where(ids.Contains).ToArray();
-    private object SettingsView() { var v = s.Settings.Value; return new { v.WelcomeAccepted, v.ExtremeUnlocked, v.BackgroundMotion }; }
+    private object SettingsView() { var v = s.Settings.Value; return new { v.WelcomeAccepted, v.ExtremeUnlocked, v.BackgroundMotion, v.FullBackups }; }
 
     private object RemoveOneDrive(OneDriveRequest r, IProgressSink sink)
     {
@@ -278,8 +279,7 @@ public sealed class Api(AppServices s)
             restartNeeded = ledger.RestartNeededSince > i.BootTime,
             signOutNeeded = ledger.SignOutNeededSince > SignedInSince(i.BootTime),
             settings = SettingsView(),
-            protection = s.BackupSource.SystemProtection,
-            managementAnswers = s.BackupSource.ManagementAnswers,
+            protection = s.Backups.RestorePoints,
             busy = s.Jobs.Busy
         };
     }
@@ -319,7 +319,7 @@ public sealed class Api(AppServices s)
     private object PlanView(Plan p) => new
     {
         p.Id, changes = Changes(p.Changes), p.Extreme, p.Restart, touchesBoot = p.TouchesBoot, needsRecovery = p.TouchesBoot || p.Extreme.Count > 0,
-        bitLocker = s.Probe.Get().BitLocker, protection = s.BackupSource.SystemProtection, recovery = RecoveryView()
+        bitLocker = s.Probe.Get().BitLocker, protection = s.Backups.RestorePoints, recovery = RecoveryView()
     };
 
     private static object Changes(List<PlannedChange> changes) => changes.Select(c => new

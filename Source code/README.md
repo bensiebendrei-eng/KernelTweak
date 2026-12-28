@@ -66,11 +66,13 @@ To look around without changing anything, start it on a simulated PC:
 
 Before every change KernelTweak saves:
 
-- a Windows restore point (when System Protection is on, or after you say you want to continue without one)
+- a Windows restore point (if Windows cannot make one, you decide whether to continue without it)
 - the present value of every setting it knows, including whether it existed at all
 - the boot configuration, services, scheduled tasks, active power plan and a list of installed apps
 
 It then reads the backup again and compares it. If anything is missing, nothing is changed. The newest ten backups are kept, and the very first one always stays until you delete it yourself. They are stored in `%ProgramData%\KernelTweak\Backups`, which only administrators can open.
+
+You can turn off full backups in Settings. KernelTweak then only saves the original values, so you can still undo tweaks, and nothing stops a change. There is no restore point and no copy of the boot configuration in that case.
 
 Two things cannot be undone: removed apps have to be installed again, and files deleted by the cleaner are gone.
 
@@ -93,7 +95,7 @@ You can also copy the script to a USB stick on the Backups page and start it fro
 
 ## Limits you should know
 
-- Windows Management (WMI) has to work, because Windows needs it for restore points. If it does not answer, the Home page says so. Restarting the PC usually helps.
+- Windows can only make restore points while Windows Management (WMI) answers. If it does not, the Home page says so and you can continue without one. Restarting the PC usually helps.
 - On a PC that is managed by a company or school, only some of the Safe tweaks are available and apps cannot be removed.
 - KernelTweak never turns off Microsoft Defender, the firewall or Windows Update.
 - It never removes the Microsoft Store, App Installer, Windows Security, shared frameworks or the WebView2 Runtime.

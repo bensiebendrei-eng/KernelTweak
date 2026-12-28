@@ -56,39 +56,55 @@ public sealed class BackupRequest
     public List<BackupChange> Changes { get; init; } = [];
     /// <summary>Address keys of the settings that will change right after this backup.</summary>
     public HashSet<string> ChangingKeys { get; init; } = [];
-    /// <summary>"create" or "skip". Skipping is only allowed when System Protection is off.</summary>
+    /// <summary>"create" or "skip". Skipping only counts when Windows cannot make a restore point.</summary>
     public string RestorePoint { get; init; } = "create";
     /// <summary>Restores and undos save settings only; everything else saves the full set.</summary>
     public bool Full { get; init; } = true;
 }
 
-public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<Baseline>> snapshot, JsonState<LedgerData> ledger, AppLog log)
+public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<Baseline>> snapshot, JsonState<LedgerData> ledger, Func<bool> fullBackups, AppLog log)
 {
     public const int Keep = 10;
     private const string ManifestName = "manifest.json";
     private const string OutcomeName = "outcome.txt";
 
+    /// <summary>"on", "off", "blocked" (by policy), "silent" (Windows Management does not answer) or "not-wanted" (full backups are turned off).</summary>
+    public string RestorePoints => !fullBackups() ? "not-wanted" : source.SystemProtection is var p && p == "on" && !source.ManagementAnswers ? "silent" : p;
+
     public BackupManifest Create(BackupRequest request, IProgressSink progress)
     {
-        var protection = source.SystemProtection;
-        if (request.Full && protection == "off" && request.RestorePoint != "skip")
+        // Without full backups only the original values are saved. That needs nothing from Windows, and it never stops a change.
+        var light = !fullBackups();
+        var full = request.Full && !light;
+        var protection = full ? source.SystemProtection : "";
+        if (protection == "off" && request.RestorePoint != "skip")
             throw new UserException("System Protection is off, so Windows cannot make a restore point. Turn it on or choose to continue without one.", "protection-off");
-        if (request.Full && protection == "on") source.PrepareRestorePoint();
+        var without = protection switch
+        {
+            "" => "",
+            "blocked" => "System Protection is blocked by policy",
+            "off" => "System Protection is off",
+            _ => request.RestorePoint == "skip" && !source.ManagementAnswers ? "Windows Management does not answer" : null
+        };
+        if (without is null) source.PrepareRestorePoint();
 
         var id = NewId();
         var dir = Path.Combine(paths.Backups, id);
-        Directory.CreateDirectory(dir);
         try
         {
+            Directory.CreateDirectory(dir);
             progress.Step("Saving current settings", 4);
             var settings = snapshot();
             WriteText(dir, "settings.reg", RegFile.Build(settings.Where(s => s.Address.Kind == SettingKind.Registry), s => request.ChangingKeys.Contains(s.Address.Key)));
-            var restorePoint = new RestorePointInfo("not-needed");
+            var restorePoint = new RestorePointInfo(light && request.Full ? "not-wanted" : "not-needed");
 
-            progress.Step("Saving the boot configuration", 8);
-            source.ExportBcd(Path.Combine(dir, "bcd.bak"));
+            if (!light)
+            {
+                progress.Step("Saving the boot configuration", 8);
+                source.ExportBcd(Path.Combine(dir, "bcd.bak"));
+            }
 
-            if (request.Full)
+            if (full)
             {
                 progress.Step("Saving services", 12);
                 var services = source.Services();
@@ -103,14 +119,14 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
                 progress.Step("Saving the list of installed apps", 22);
                 WriteJson(dir, "apps.json", source.Apps());
 
-                if (protection == "on")
+                if (without is null)
                 {
                     progress.Step("Creating a Windows restore point (this can take a minute)", 26);
                     restorePoint = new("created", source.CreateRestorePoint($"KernelTweak {id}"));
                 }
                 else
                 {
-                    restorePoint = new("skipped", 0, protection == "blocked" ? "System Protection is blocked by policy" : "System Protection is off");
+                    restorePoint = new("skipped", 0, without);
                     progress.Note("No Windows restore point: " + restorePoint.Reason + ".");
                 }
             }
@@ -132,7 +148,7 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
             SafeFile.WriteAtomic(Path.Combine(dir, ManifestName), JsonSerializer.SerializeToUtf8Bytes(manifest, StateJson.Options));
 
             progress.Step("Checking the backup", 40);
-            Verify(manifest);
+            Verify(manifest, withBoot: !light);
             ledger.Update(l => l.FirstBackupId ??= id);
             SetOutcome(id, "started");
             log.Info($"Backup {id} created and verified ({manifest.Files.Count} files, restore point {restorePoint.Status}).");
@@ -140,14 +156,15 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
         }
         catch (Exception ex)
         {
-            log.Error("Backup failed, nothing was changed", ex);
+            log.Error(light ? "The original values could not be saved as a backup" : "Backup failed, nothing was changed", ex);
             try { Directory.Delete(dir, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            throw new UserException($"The backup did not work, so nothing was changed. {ex.Message}", ex is UserException u ? u.Code : "backup-failed");
+            if (light) return new BackupManifest { Id = id, CreatedAt = DateTimeOffset.Now, AppVersion = AppInfo.Version, Kind = request.Kind, Title = request.Title, Items = [], Changes = [], Settings = [], RestorePoint = new("not-wanted"), Files = [] };
+            throw new UserException($"The backup did not work, so nothing was changed. {ex.Message} You can turn off full backups in Settings.", ex is UserException u ? u.Code : "backup-failed");
         }
     }
 
     /// <summary>Reads the whole backup again from disk and compares it with what was meant to be saved.</summary>
-    private void Verify(BackupManifest expected)
+    private void Verify(BackupManifest expected, bool withBoot)
     {
         var read = Load(expected.Id);
         if (read.Settings.Count != expected.Settings.Count) throw new UserException("The saved settings are incomplete.");
@@ -156,6 +173,7 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
             if (!saved.TryGetValue(s.Address.Key, out var v) || !v.SameAs(s.Value) || v.MissingKeys != s.Value.MissingKeys)
                 throw new UserException($"The saved value of {s.Address.Display} does not match.");
         CheckFiles(read);
+        if (!withBoot) return;
         using var bcd = File.OpenRead(Path.Combine(paths.Backups, expected.Id, "bcd.bak"));
         Span<byte> magic = stackalloc byte[4];
         if (bcd.ReadAtLeast(magic, 4, false) < 4 || !magic.SequenceEqual("regf"u8)) throw new UserException("The boot configuration export is not valid.");
@@ -213,7 +231,7 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
         return list.OrderByDescending(b => b.CreatedAt).ThenByDescending(b => b.Id, StringComparer.Ordinal).ToList();
     }
 
-    public void SetOutcome(string id, string text) => File.WriteAllText(Path.Combine(Folder(id), OutcomeName), text);
+    public void SetOutcome(string id, string text) { if (Directory.Exists(Folder(id))) File.WriteAllText(Path.Combine(Folder(id), OutcomeName), text); }
     private string Outcome(string id)
     {
         var f = Path.Combine(Folder(id), OutcomeName);
@@ -270,7 +288,7 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
         "The easy way back is inside KernelTweak: open Backups and choose Restore.\r\n\r\n" +
         "manifest.json    What was about to change, and the value of every setting before that\r\n" +
         "settings.reg     The affected registry values. Double-click to import them\r\n" +
-        "bcd.bak          Boot configuration. Restore with: bcdedit /import <path to bcd.bak>\r\n" +
+        "bcd.bak          Boot configuration (not when full backups are off). Restore with: bcdedit /import <path to bcd.bak>\r\n" +
         "services.json    Startup type of every service (full backups only)\r\n" +
         "tasks.json       State of every scheduled task (full backups only)\r\n" +
         "power-plan.pow   Active power plan. Restore with: powercfg /import <path to power-plan.pow>\r\n" +

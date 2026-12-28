@@ -7,6 +7,8 @@ public sealed record AppSettings
     public bool WelcomeAccepted { get; init; }
     public bool ExtremeUnlocked { get; init; }
     public bool BackgroundMotion { get; init; } = true;
+    /// <summary>Off: only the original values are saved before a change, and nothing waits for Windows.</summary>
+    public bool FullBackups { get; init; } = true;
     public string[] CleanerTargets { get; init; } = [];
 }
 

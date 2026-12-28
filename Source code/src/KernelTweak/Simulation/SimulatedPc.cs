@@ -85,7 +85,7 @@ public sealed class SimulatedPc : ISystemProbe, IPowerSchemes, IBackupSource, IB
     private sealed class Store(SimulatedPc pc, SettingKind kind) : ISettingStore
     {
         public SettingKind Kind => kind;
-        public SettingValue Read(SettingAddress a) => pc.Values.GetValueOrDefault(a.Key) ?? (kind is SettingKind.Registry or SettingKind.Bcd ? SettingValue.Absent() : SettingValue.Unavailable);
+        public SettingValue Read(SettingAddress a) => kind == SettingKind.Bcd && pc.LoaderId.Length == 0 ? SettingValue.Unavailable : pc.Values.GetValueOrDefault(a.Key) ?? (kind is SettingKind.Registry or SettingKind.Bcd ? SettingValue.Absent() : SettingValue.Unavailable);
 
         public void Write(SettingAddress a, SettingValue v)
         {
@@ -107,7 +107,9 @@ public sealed class SimulatedPc : ISystemProbe, IPowerSchemes, IBackupSource, IB
     }
 
     public Guid ActiveScheme => new("381b4222-f694-41f0-9685-ff5bb260df2e");
-    public string LoaderId => "{11111111-2222-3333-4444-555555555555}";
+    /// <summary>Started by another boot loader, so the running boot entry is unknown.</summary>
+    public bool ForeignBoot { get; set; }
+    public string LoaderId => ForeignBoot ? throw new UserException("This PC was started with a boot entry that is not in Windows' own list.", "boot-entry") : "{11111111-2222-3333-4444-555555555555}";
     public int ControlSet => 1;
     public string Status => BitLockerStatus;
     public void SuspendForOneRestart() => Log.Add("bitlocker suspended");

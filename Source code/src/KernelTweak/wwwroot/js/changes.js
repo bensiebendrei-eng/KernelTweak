@@ -60,11 +60,10 @@ export async function review({ toApply = false } = {}) {
   }
 
   const confirmed = new Set();
-  let restorePoint = plan.protection === 'on' ? 'create' : plan.protection === 'blocked' ? 'skip' : null;
-  let keySaved = false, suspend = false;
+  let restorePoint = null, keySaved = false, suspend = false;
   const needsKey = plan.touchesBoot && plan.bitLocker !== 'off';
 
-  const apply = h('button', { class: 'button', type: 'button', onclick: act(run) }, 'Back up and apply');
+  const apply = h('button', { class: 'button', type: 'button', onclick: act(run) }, plan.protection === 'not-wanted' ? 'Apply' : 'Back up and apply');
   const check = () => { apply.disabled = confirmed.size < plan.extreme.length || !restorePoint || (needsKey && !keySaved); };
 
   const byTweak = Map.groupBy(plan.changes, c => c.tweakId);
@@ -73,11 +72,7 @@ export async function review({ toApply = false } = {}) {
     h('ul', {}, cs.map(c => h('li', {}, h('div', { class: 'mono' }, c.setting), h('div', { class: 'mono' }, `${c.from}  →  `, h('b', {}, c.to)),
       c.changedElsewhere && h('div', { class: 'small faint' }, 'Another program changed this after KernelTweak did. Applying replaces that change.')))))));
 
-  const protection = plan.protection === 'off' && h('div', {},
-    note('System Protection is off, so Windows cannot make a restore point.', {
-      action: h('button', { class: 'button quiet', type: 'button', onclick: act(async () => { await api('protection/enable', {}); toast('System Protection is on.'); await review(); }) }, 'Turn it on')
-    }),
-    confirmBox('Continue without a restore point', 'KernelTweak still saves every setting it changes, so you can undo them.', on => { restorePoint = on ? 'skip' : null; check(); }));
+  const protection = restoreChoice(plan.protection, v => { restorePoint = v; check(); }, () => review(), 'KernelTweak still saves the original value of every setting it changes, so you can undo them.');
 
   const bitlocker = needsKey && h('div', {},
     note(plan.bitLocker === 'on' ? 'BitLocker is on. After a boot change it can ask for your recovery key.' : 'KernelTweak could not read the BitLocker status. If the drive is encrypted, it can ask for your recovery key.', {
@@ -95,7 +90,7 @@ export async function review({ toApply = false } = {}) {
 
   sheet({
     title: 'Review', text: `${plural(plan.changes.length, 'setting')} will change. ${{ none: 'No restart needed.', signout: 'Sign out afterwards to see everything.', restart: 'Restart afterwards to finish.' }[plan.restart]}`,
-    body: [list, protection, blockedSkip(plan), bitlocker, recovery, plan.extreme.some(id => tweaks.get(id).warnings.includes('anticheat')) && note(antiCheat), extreme.length > 0 && h('div', {}, extreme)],
+    body: [list, protection, bitlocker, recovery, plan.extreme.some(id => tweaks.get(id).warnings.includes('anticheat')) && note(antiCheat), extreme.length > 0 && h('div', {}, extreme)],
     foot: [h('button', { class: 'button quiet', type: 'button', onclick: closeSheet }, 'Cancel'), apply]
   });
   check();
@@ -114,8 +109,17 @@ export async function review({ toApply = false } = {}) {
   }
 }
 
-function blockedSkip(plan) {
-  return plan.protection === 'blocked' && note('Your administrator has blocked restore points. KernelTweak still saves every setting it changes.');
+/** Restore point part of every review. Calls `set` with "create", "skip" or null while a decision is missing. */
+export function restoreChoice(protection, set, retry, stillThere) {
+  set({ on: 'create', blocked: 'skip', 'not-wanted': 'skip' }[protection] ?? null);
+  const goOn = () => confirmBox('Continue without a restore point', stillThere, on => set(on ? 'skip' : null));
+  if (protection === 'not-wanted') return note(`Full backups are off in Settings, so there is no restore point. ${stillThere}`);
+  if (protection === 'blocked') return note(`Your administrator has blocked restore points. ${stillThere}`);
+  if (protection === 'silent') return h('div', {}, note('Windows Management (WMI) is not answering, so Windows cannot make a restore point. Restarting the PC usually helps.'), goOn());
+  return protection === 'off' && h('div', {},
+    note('System Protection is off, so Windows cannot make a restore point.', {
+      action: h('button', { class: 'button quiet', type: 'button', onclick: act(async () => { await api('protection/enable', {}); toast('System Protection is on.'); await retry(); }) }, 'Turn it on')
+    }), goOn());
 }
 
 export function recoveryHelp(path, intro) {

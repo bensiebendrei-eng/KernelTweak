@@ -60,8 +60,9 @@ public sealed class RecoveryWriter(AppPaths paths, IBootInfo boot, AppLog log)
 
     private string Script(List<Baseline> bcd)
     {
-        var id = boot.LoaderId;
-        if (!Guid.TryParse(id, out _)) throw new UserException("The boot entry could not be identified, so no recovery script was made and nothing was changed.", "recovery-failed");
+        // Without boot settings to put back, the boot entry does not matter.
+        var id = bcd.Count > 0 ? boot.LoaderId : "";
+        if (bcd.Count > 0 && !Guid.TryParse(id, out _)) throw new UserException("The boot entry could not be identified, so no recovery script was made and nothing was changed.", "recovery-failed");
         var b = new StringBuilder();
         void L(string s = "") => b.Append(s).Append("\r\n");
         L("@echo off");

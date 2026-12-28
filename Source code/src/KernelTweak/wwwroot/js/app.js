@@ -53,7 +53,7 @@ async function home() {
         h('button', { class: 'button big', type: 'button', onclick: () => presets(go) }, 'Optimize')),
       h('div', {},
         d.simulated && note('This is a simulated PC. Nothing you do here changes Windows.'),
-        !d.managementAnswers && note('Windows Management (WMI) is not answering, so Windows cannot make restore points right now. Restarting the PC usually helps.'),
+        d.protection === 'silent' && note('Windows Management (WMI) is not answering, so Windows cannot make restore points right now. Restarting the PC usually helps. You can also continue without one.'),
         s.managed && note(`${s.managedReason} Only some safe tweaks are available here.`),
         d.restartNeeded ? note('Restart the PC to finish your last changes.') : d.signOutNeeded && note('Sign out and back in to finish your last changes.'),
         h('dl', { class: 'facts' },
@@ -137,7 +137,7 @@ function welcome(text) {
       title: 'Before you start', lock: true, className: 'welcome',
       body: [h('ul', {},
         h('li', {}, h('b', {}, 'KernelTweak changes Windows settings'), 'Most are harmless. Some can turn off features, and Extreme ones can lower security or stop Windows from starting.'),
-        h('li', {}, h('b', {}, 'A backup comes first, every time'), 'It includes a restore point and the original value of each setting. If the backup fails, nothing is changed.'),
+        h('li', {}, h('b', {}, 'A backup comes first'), 'It includes a restore point and the original value of each setting. If the backup fails, nothing is changed. You can turn full backups off in Settings.'),
         h('li', {}, h('b', {}, 'Two things cannot be undone'), 'Removed apps have to be installed again, and files deleted by the cleaner are gone.'),
         h('li', {}, h('b', {}, 'You use it at your own risk'), 'Keep your own copy of important files. ', h('button', { class: 'link', type: 'button', onclick: e => { e.target.closest('ul').replaceWith(h('div', { class: 'document' }, text)); } }, 'Read the full disclaimer')))],
       foot: [h('button', { class: 'button', type: 'button', autofocus: true, onclick: act(async () => { await api('settings', { welcomeAccepted: true }); closeSheet(); done(); }) }, 'I understand')]
