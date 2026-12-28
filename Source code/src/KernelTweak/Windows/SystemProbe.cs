@@ -21,8 +21,21 @@ public sealed partial class SystemProbe(IBitLocker bitLocker, AppLog log) : ISys
         const string cpu = @"HARDWARE\DESCRIPTION\System\CentralProcessor\0";
         const string guard = @"SYSTEM\CurrentControlSet\Control\DeviceGuard";
         var build = Environment.OSVersion.Version.Build;
-        var devices = Try("devices", () => PciDevices.List(), []);
-        var managed = Try("management state", ManagedReason, "");
+        // Everything is asked at once and gets the same few seconds, so one part that hangs cannot hold up the start.
+        var until = Environment.TickCount64 + 8000;
+        var askDevices = Task.Run(PciDevices.List);
+        var askManaged = Task.Run(ManagedReason);
+        var askLaptop = Task.Run(IsLaptop);
+        var askSsd = Task.Run(SystemDriveIsSsd);
+        var askBitLocker = Task.Run(() => bitLocker.Status);
+        var askIntegrity = Task.Run(MemoryIntegrity);
+        var askScheduling = Task.Run(GpuScheduling.Supported);
+        var askRecall = Task.Run(RecallPresent);
+        T Take<T>(string what, Task<T> answer, T fallback) =>
+            Try(what, () => answer.Wait((int)Math.Max(0, until - Environment.TickCount64)) ? answer.Result : throw new TimeoutException("Windows did not answer in time."), fallback);
+
+        var devices = Take("devices", askDevices, []);
+        var managed = Take("management state", askManaged, "");
         return new SystemInfo
         {
             Build = build,
@@ -35,17 +48,17 @@ public sealed partial class SystemProbe(IBitLocker bitLocker, AppLog log) : ISys
             Gpus = devices.Where(d => d.Class == "gpu").Select(d => d.Name).Distinct().ToArray(),
             Devices = devices,
             RamGb = Try("memory", RamGb, 0),
-            Laptop = Try("form factor", IsLaptop, false),
-            SystemDriveSsd = Try("disk type", SystemDriveIsSsd, false),
+            Laptop = Take("form factor", askLaptop, false),
+            SystemDriveSsd = Take("disk type", askSsd, false),
             Managed = managed.Length > 0,
             ManagedReason = managed,
-            BitLocker = Try("BitLocker", () => bitLocker.Status, "unknown"),
+            BitLocker = Take("BitLocker", askBitLocker, "unknown"),
             SecureBoot = Dword(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled") == 1,
-            MemoryIntegrityRunning = Try("memory integrity", MemoryIntegrity, false),
+            MemoryIntegrityRunning = Take("memory integrity", askIntegrity, false),
             VbsLocked = Dword(guard, "Locked") == 1,
             HvciLocked = Dword(guard + @"\Scenarios\HypervisorEnforcedCodeIntegrity", "Locked") == 1,
-            HagsSupported = Try("GPU scheduling", GpuScheduling.Supported, false),
-            RecallAvailable = build >= 26100 && RuntimeInformation.OSArchitecture is Architecture.Arm64 or Architecture.X64 && Try("Recall", RecallPresent, false),
+            HagsSupported = Take("GPU scheduling", askScheduling, false),
+            RecallAvailable = build >= 26100 && RuntimeInformation.OSArchitecture is Architecture.Arm64 or Architecture.X64 && Take("Recall", askRecall, false),
             BootTime = DateTimeOffset.Now - TimeSpan.FromMilliseconds(Environment.TickCount64)
         };
     }
@@ -239,7 +252,10 @@ public static unsafe partial class GpuScheduling
     [LibraryImport("gdi32.dll")] private static partial int D3DKMTCloseAdapter(ref uint handle);
 }
 
-/// <summary>BitLocker through manage-bde, using exit codes only because its text is translated.</summary>
+/// <summary>
+/// BitLocker through manage-bde, using exit codes only because its text is translated. It needs Windows Management
+/// and hangs with it. The state is then "unknown", which the app treats as carefully as "on".
+/// </summary>
 public sealed class BitLocker : IBitLocker
 {
     private static string Drive => Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\');
@@ -249,7 +265,8 @@ public sealed class BitLocker : IBitLocker
         get
         {
             if (!File.Exists(Path.Combine(SystemTool.System32, "manage-bde.exe"))) return "off";
-            var r = SystemTool.Run("manage-bde.exe", ["-status", Drive, "-protectionaserrorlevel"], 20);
+            if (!Wmi.Answers) return "unknown";
+            var r = SystemTool.Run("manage-bde.exe", ["-status", Drive, "-protectionaserrorlevel"], 6);
             return r.ExitCode switch { 0 => "on", 1 => "off", _ => "unknown" };
         }
     }

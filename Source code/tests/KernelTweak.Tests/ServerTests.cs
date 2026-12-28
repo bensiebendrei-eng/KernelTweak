@@ -60,6 +60,8 @@ public class ServerTests
     {
         await using var l = await Live.Start();
         Assert.Equal(200, (await l.Send("api/home")).Status);
+        Assert.Equal(200, (await l.Send("api/start")).Status);
+        Assert.Equal(403, (await l.Send("api/start", token: "")).Status);
         Assert.Equal(403, (await l.Send("api/home", token: "")).Status);
         Assert.Equal(403, (await l.Send("", token: "")).Status); // Not even the page itself.
         Assert.Equal(403, (await l.Send("api/home", token: new string('0', 64))).Status);

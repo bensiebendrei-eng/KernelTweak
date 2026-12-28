@@ -53,6 +53,7 @@ async function home() {
         h('button', { class: 'button big', type: 'button', onclick: () => presets(go) }, 'Optimize')),
       h('div', {},
         d.simulated && note('This is a simulated PC. Nothing you do here changes Windows.'),
+        !d.managementAnswers && note('Windows Management (WMI) is not answering, so Windows cannot make restore points right now. Restarting the PC usually helps.'),
         s.managed && note(`${s.managedReason} Only some safe tweaks are available here.`),
         d.restartNeeded ? note('Restart the PC to finish your last changes.') : d.signOutNeeded && note('Sign out and back in to finish your last changes.'),
         h('dl', { class: 'facts' },
@@ -159,15 +160,43 @@ document.addEventListener('visibilitychange', pause);
 if (window.chrome?.webview) window.chrome.webview.addEventListener('message', e => { hostActive = e.data?.active !== false; pause(); });
 else for (const [name, on] of [['focus', true], ['blur', false]]) window.addEventListener(name, () => { hostActive = on; pause(); });
 
+/** Follows the first look at the PC. The time left comes from the last start on this PC. */
+async function starting() {
+  const ring = document.getElementById('start-ring');
+  const fill = ring.querySelector('.fill');
+  const step = document.getElementById('start-step');
+  const left = document.getElementById('start-left');
+  let shown = 0;
+  while (true) {
+    const s = await api('start');
+    shown = Math.max(shown, s.percent);
+    fill.style.opacity = shown > 0 ? 1 : 0;
+    fill.style.strokeDashoffset = 100 - shown;
+    ring.setAttribute('aria-valuenow', shown);
+    if (step.textContent !== s.step) step.textContent = s.step;
+    left.textContent = s.ready ? '' : s.late ? 'This takes longer than usual' : s.secondsLeft > 1 ? `About ${s.secondsLeft} seconds left` : 'Almost done';
+    if (s.ready) return;
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
+
+function reveal() {
+  const start = document.getElementById('start');
+  document.getElementById('shell').hidden = false;
+  start.classList.add('done');
+  setTimeout(() => start.remove(), 320);
+}
+
 (async () => {
   try {
+    await starting();
     const d = await api('home');
     document.documentElement.classList.toggle('still', !d.settings.backgroundMotion);
-    document.getElementById('shell').hidden = false;
-    if (!d.settings.welcomeAccepted) await welcome((await api('disclaimer')).text);
     await go('home');
+    reveal();
+    if (!d.settings.welcomeAccepted) await welcome((await api('disclaimer')).text);
   } catch (e) {
-    document.getElementById('shell').hidden = false;
+    reveal();
     main.replaceChildren(h('div', { class: 'view' }, h('h1', {}, 'KernelTweak could not load'), h('p', { class: 'soft' }, e.message)));
   }
 })();

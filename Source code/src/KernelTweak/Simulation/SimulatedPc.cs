@@ -20,6 +20,9 @@ public sealed class SimulatedPc : ISystemProbe, IPowerSchemes, IBackupSource, IB
     public bool NoServices { get; set; }
     public bool IgnoreWrites { get; set; }
     public int Delay { get; set; }
+    /// <summary>How long the first look at the PC takes, in milliseconds.</summary>
+    public int StartDelay { get; set; }
+    public bool ManagementAnswers { get; set; } = true;
     public List<string> Log { get; } = [];
     private readonly List<StorePackage> _apps;
     private readonly HashSet<string> _staged = new(StringComparer.OrdinalIgnoreCase);
@@ -95,7 +98,14 @@ public sealed class SimulatedPc : ISystemProbe, IPowerSchemes, IBackupSource, IB
 
     private void Wait(int times) { if (Delay > 0) Thread.Sleep(Delay * times); }
 
-    public SystemInfo Get(bool refresh = false) => Info with { BitLocker = BitLockerStatus };
+    public SystemInfo Get(bool refresh = false)
+    {
+        var delay = StartDelay;
+        StartDelay = 0;
+        if (delay > 0) Thread.Sleep(delay);
+        return Info with { BitLocker = BitLockerStatus };
+    }
+
     public Guid ActiveScheme => new("381b4222-f694-41f0-9685-ff5bb260df2e");
     public string LoaderId => "{11111111-2222-3333-4444-555555555555}";
     public int ControlSet => 1;
@@ -104,6 +114,7 @@ public sealed class SimulatedPc : ISystemProbe, IPowerSchemes, IBackupSource, IB
 
     public string SystemProtection => Protection;
     public void EnableSystemProtection() { Wait(4); Protection = "on"; }
+    public void PrepareRestorePoint() { if (!ManagementAnswers) throw new UserException("Windows Management (WMI) is not answering.", "wmi-silent"); }
     public long CreateRestorePoint(string description)
     {
         Wait(8);

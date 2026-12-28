@@ -93,6 +93,7 @@ You can also copy the script to a USB stick on the Backups page and start it fro
 
 ## Limits you should know
 
+- Windows Management (WMI) has to work, because Windows needs it for restore points. If it does not answer, the Home page says so. Restarting the PC usually helps.
 - On a PC that is managed by a company or school, only some of the Safe tweaks are available and apps cannot be removed.
 - KernelTweak never turns off Microsoft Defender, the firewall or Windows Update.
 - It never removes the Microsoft Store, App Installer, Windows Security, shared frameworks or the WebView2 Runtime.

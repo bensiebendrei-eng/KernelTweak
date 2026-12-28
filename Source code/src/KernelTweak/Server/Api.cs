@@ -27,6 +27,7 @@ public sealed class AppServices
     public required IInboxApps Inbox { get; init; }
     public required IDesktopShell Shell { get; init; }
     public required JobRunner Jobs { get; init; }
+    public required Startup Startup { get; init; }
 }
 
 /// <summary>Every request the page can make. Inputs are known IDs and simple options, never paths or commands.</summary>
@@ -94,6 +95,7 @@ public sealed class Api(AppServices s)
         if (!post)
             return path switch
             {
+                "start" => s.Startup.View(),
                 "home" => await Read(Home),
                 "tweaks" => await Read(Tweaks),
                 "backups" => await Read(() => new { backups = s.Backups.List(), applied = s.Ledger.Value.Applied.Count, folder = s.Paths.Backups, recovery = RecoveryView() }),
@@ -277,6 +279,7 @@ public sealed class Api(AppServices s)
             signOutNeeded = ledger.SignOutNeededSince > SignedInSince(i.BootTime),
             settings = SettingsView(),
             protection = s.BackupSource.SystemProtection,
+            managementAnswers = s.BackupSource.ManagementAnswers,
             busy = s.Jobs.Busy
         };
     }

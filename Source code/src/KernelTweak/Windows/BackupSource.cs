@@ -24,13 +24,18 @@ public sealed class BackupSource(PowerStore power, UserContext user) : IBackupSo
         }
     }
 
+    public bool ManagementAnswers => Wmi.Answers;
+
     public void EnableSystemProtection()
     {
         if (SystemProtection == "blocked") throw new UserException("Your administrator has blocked System Protection.", "blocked");
+        Wmi.Require();
         var drive = Path.GetPathRoot(Environment.SystemDirectory)!;
         var r = Wmi.Call(60, () => Wmi.Invoke(Scope, "SystemRestore", "Enable", ("Drive", drive)));
         if (r != 0 || SystemProtection != "on") throw new UserException($"Windows could not turn on System Protection (code {r}). You can turn it on in Control Panel under System Protection.", "protection-off");
     }
+
+    public void PrepareRestorePoint() => Wmi.Require();
 
     public long CreateRestorePoint(string description)
     {

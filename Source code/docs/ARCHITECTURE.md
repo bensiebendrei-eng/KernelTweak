@@ -28,6 +28,10 @@ All paths start in the `Source code` folder. `KernelTweak.exe` next to it is the
 | `tests/KernelTweak.Tests` | Automated tests, started with `dotnet run --project tests/KernelTweak.Tests`. They use the pretend PC and temp folders, and only read from the real Windows |
 | `tests/KernelTweak.DevHost` | Shows the simulated app in a browser for design work. Not shipped |
 
+## How it starts
+
+`Startup` reads the PC once while the window opens: hardware, current settings, backups. The page shows the current part and the time left, which comes from the last start on this PC (`start-times.json`). Hardware questions run at the same time and share one limit of 8 seconds. Windows Management (WMI) can hang without an error, so one small question with a 3 second limit decides whether anything else asks it. BitLocker is then "unknown", which the app treats as carefully as "on".
+
 ## How a change happens
 
 1. The page sends tweak IDs. The planner reads the present values and works out the exact changes.

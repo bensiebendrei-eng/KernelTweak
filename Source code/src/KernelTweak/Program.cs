@@ -51,6 +51,7 @@ internal static class Program
             else services = Composition.ForWindows(new UserContext(), () => window);
 
             services.Log.Info($"KernelTweak {AppInfo.Version} started{(simulate ? " in simulation" : "")}.");
+            _ = services.Startup.Begin(); // Runs while the window opens.
             WebViewRuntime.PrepareLoader(services.Paths);
             if (!WebViewRuntime.Installed() && !WebViewRuntime.OfferInstall(services.Paths, services.Log)) return 1;
             if (services.Scheduler is CleanerScheduler scheduler) Task.Run(() => Quietly(scheduler.RefreshProgram, services.Log));

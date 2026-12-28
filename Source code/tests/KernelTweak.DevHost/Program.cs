@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Http;
 // browser. It only ever serves the simulated PC, so it can never change Windows.
 var temp = Path.Combine(Path.GetTempPath(), $"KernelTweak devhost {Guid.NewGuid():N}");
 var pc = new SimulatedPc { Delay = 60, Protection = args.Contains("no-protection") ? "off" : "on", BitLockerStatus = args.Contains("bitlocker") ? "on" : "off" };
+if (args.Contains("slow")) pc.StartDelay = 9000;
+if (args.Contains("no-wmi")) pc.ManagementAnswers = false;
 if (args.Contains("laptop")) pc.Info = pc.Info with { Laptop = true };
 if (args.Contains("managed")) pc.Info = pc.Info with { Managed = true, ManagedReason = "It is managed remotely (MDM)." };
 var services = Composition.ForSimulation(pc, AppPaths.ForFolder(Path.Combine(temp, "Data")), SimulatedPc.CreateFiles(Path.Combine(temp, "PC")), new TempShell(temp));

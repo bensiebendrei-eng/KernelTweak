@@ -59,6 +59,16 @@ main:focus, dialog:focus { outline: none; }
 .paused .aurora i { animation-play-state: paused; }
 .still .aurora i { animation: none; }
 
+/* Start screen: the app's own ring fills up while the PC is being read. */
+.start { position: fixed; inset: 0; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 4px; padding-bottom: 5vh; transition: opacity var(--slow); }
+.start.done { opacity: 0; pointer-events: none; }
+.start svg { width: 132px; height: 132px; margin-bottom: 18px; fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.start .track { stroke: rgb(255 255 255 / .09); }
+.start .fill { stroke: var(--accent); stroke-dasharray: 100 200; stroke-dashoffset: 100; opacity: 0; transition: stroke-dashoffset 320ms linear, opacity var(--fast); }
+.start circle { fill: var(--text); transform-origin: 24px 25.2px; animation: beat 1.8s ease-in-out infinite; }
+.start p { font-variant-numeric: tabular-nums; min-height: 1.55em; }
+@keyframes beat { 50% { transform: scale(.72); opacity: .55; } }
+
 .shell { position: relative; display: grid; grid-template-columns: 84px 1fr; height: 100%; }
 .rail { display: flex; flex-direction: column; align-items: center; padding: 22px 0 20px; border-right: 1px solid var(--line); }
 .mark { width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 4.4; stroke-linecap: round; }

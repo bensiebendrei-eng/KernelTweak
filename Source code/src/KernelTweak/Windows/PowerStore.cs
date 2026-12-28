@@ -68,7 +68,7 @@ public sealed class MemoryAgentStore : ISettingStore
     public SettingValue Read(SettingAddress a)
     {
         // Where WMI hangs, wait once and not again every time the page loads.
-        if (_broken) throw new TimeoutException("Windows Management did not answer in time.");
+        if (_broken || !Wmi.Answers) throw new TimeoutException("Windows Management did not answer in time.");
         try
         {
             return Wmi.Call(8, () =>

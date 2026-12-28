@@ -67,7 +67,13 @@ public static class Composition
             Engine = new ApplyEngine(catalog, planner, stores, backups, recovery, bitLocker, ledger, log),
             Cleaner = new CleanerEngine(CleanerData, cleaner, services, log, simulated ? _ => false : null),
             Debloat = new Debloat(AppData, apps, backups, removed, probe, log),
-            Jobs = new JobRunner(log)
+            Jobs = new JobRunner(log),
+            Startup = new Startup(
+            [
+                new("pc", "Looking at your PC", 1500, () => probe.Get()),
+                new("settings", "Reading your current settings", 1500, () => { foreach (var t in catalog.Tweaks) planner.StateOf(t); }),
+                new("backups", "Checking your backups", 100, () => backups.List())
+            ], new(Path.Combine(paths.Root, "start-times.json"), () => new StartTimes()), log)
         };
     }
 }

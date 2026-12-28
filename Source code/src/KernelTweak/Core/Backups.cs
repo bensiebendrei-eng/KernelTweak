@@ -15,6 +15,10 @@ public interface IBackupSource
     /// <summary>"on", "off" or "blocked" (by policy).</summary>
     string SystemProtection { get; }
     void EnableSystemProtection();
+    /// <summary>False while Windows Management is silent. Windows cannot make restore points without it.</summary>
+    bool ManagementAnswers { get; }
+    /// <summary>Stops early, before anything is written, when a restore point cannot be made.</summary>
+    void PrepareRestorePoint();
     long CreateRestorePoint(string description);
     void ExportBcd(string file);
     void ExportPowerPlan(string file);
@@ -69,6 +73,7 @@ public sealed class BackupStore(AppPaths paths, IBackupSource source, Func<List<
         var protection = source.SystemProtection;
         if (request.Full && protection == "off" && request.RestorePoint != "skip")
             throw new UserException("System Protection is off, so Windows cannot make a restore point. Turn it on or choose to continue without one.", "protection-off");
+        if (request.Full && protection == "on") source.PrepareRestorePoint();
 
         var id = NewId();
         var dir = Path.Combine(paths.Backups, id);
