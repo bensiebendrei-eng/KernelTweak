@@ -15,7 +15,7 @@ To look around without changing anything, start it on a simulated PC:
 ```
 
 > [!WARNING]
-> This is the first version. It was tested with automated tests and on a simulated PC, but its changes have not been tested as administrator on real Windows yet. Try it in a virtual machine first, and keep your own backup of important files. Read the [risk disclaimer](../Source%20code/DISCLAIMER.md).
+> KernelTweak is new. It was tested with automated tests and on a simulated PC, but its changes have not been tested as administrator on real Windows yet. Try it in a virtual machine first, and keep your own backup of important files. Read the [risk disclaimer](../Source%20code/DISCLAIMER.md).
 
 ## What it does
 
